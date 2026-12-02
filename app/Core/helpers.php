@@ -17,7 +17,7 @@ function redirect(string $path): void
     exit;
 }
 
-function currentUser(): ?array
+function currentUser(bool $refresh = false): ?array
 {
     static $cachedUser = null;
     static $cachedId   = null;
@@ -29,7 +29,7 @@ function currentUser(): ?array
     }
 
     $sessId = (int)$_SESSION['user']['id'];
-    if ($cachedUser !== null && $cachedId === $sessId) {
+    if (!$refresh && $cachedUser !== null && $cachedId === $sessId) {
         return $cachedUser;
     }
 
