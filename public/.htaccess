@@ -1,5 +1,12 @@
-# Đẩy mọi URL không phải file/thư mục có thật về index.php (Apache / Laragon)
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [L]
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nếu truy cập đúng file hoặc thư mục có thật (CSS, JS, ảnh, cinema-spa/assets/...) thì load trực tiếp
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Các route còn lại đẩy hết về index.php xử lý
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

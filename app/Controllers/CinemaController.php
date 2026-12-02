@@ -36,7 +36,7 @@ class CinemaController
             $params[] = "%{$search}%";
         }
         if ($selectedGenre !== '') {
-            $where[] = "g.name = ?";
+            $where[] = "m.id IN (SELECT mg2.movie_id FROM movie_genres mg2 JOIN genres g2 ON g2.id = mg2.genre_id WHERE g2.name = ?)";
             $params[] = $selectedGenre;
         }
 
@@ -243,7 +243,7 @@ class CinemaController
             $customerName   = trim($_POST['customer_name'] ?? '');
             $customerPhone  = trim($_POST['customer_phone'] ?? '');
             $customerEmail  = trim($_POST['customer_email'] ?? '');
-            $paymentMethod  = trim($_POST['payment_method'] ?? 'momo');
+            $paymentMethod  = in_array(trim($_POST['payment_method'] ?? ''), ['momo', 'vnpay', 'card', 'zalopay']) ? trim($_POST['payment_method']) : 'momo';
             $promoCode      = strtoupper(trim($_POST['promo_code'] ?? ''));
             $pointsWanted   = max(0, (int)($_POST['points_used'] ?? 0));
 
@@ -354,6 +354,9 @@ class CinemaController
                     } else {
                         $discount = (int)$promo['discount_value'];
                     }
+                } else {
+                    $_SESSION['checkout_error'] = "Mã giảm giá '{$promoCode}' không tồn tại hoặc đã hết hạn.";
+                    redirect("/cinema/checkout?showtime_id={$showtimeId}&seats=" . urlencode($seatsParam) . "&combos=" . urlencode($combosJson));
                 }
             }
 
@@ -595,22 +598,35 @@ class CinemaController
         $searchResults = [];
         $searched = false;
 
+        $user = currentUser();
+        $privacyNotice = '';
+
         if ($phone !== '') {
             $searched = true;
-            $stmt = $pdo->prepare(
-                "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
-                 FROM orders o
-                 JOIN showtimes s ON s.id = o.showtime_id
-                 JOIN movies m ON m.id = s.movie_id
-                 JOIN screens sc ON sc.id = s.screen_id
-                 JOIN cinemas c ON c.id = sc.cinema_id
-                 WHERE o.customer_phone = ?
-                 ORDER BY o.created_at DESC"
-            );
-            $stmt->execute([$phone]);
-            $searchResults = $stmt->fetchAll();
-            if (!empty($searchResults)) {
-                $code = $searchResults[0]['code'];
+            $canSearchPhoneOnly = ($user && ($user['phone'] === $phone || isAdmin()));
+
+            if (!$canSearchPhoneOnly && $code === '') {
+                $privacyNotice = 'Vì lý do bảo mật, vui lòng nhập kèm Mã vé (ORD-...) hoặc đăng nhập tài khoản để tra cứu theo số điện thoại.';
+            } else {
+                $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                        FROM orders o
+                        JOIN showtimes s ON s.id = o.showtime_id
+                        JOIN movies m ON m.id = s.movie_id
+                        JOIN screens sc ON sc.id = s.screen_id
+                        JOIN cinemas c ON c.id = sc.cinema_id
+                        WHERE o.customer_phone = ?";
+                $params = [$phone];
+                if ($code !== '') {
+                    $sql .= " AND o.code = ?";
+                    $params[] = $code;
+                }
+                $sql .= " ORDER BY o.created_at DESC";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $searchResults = $stmt->fetchAll();
+                if (!empty($searchResults)) {
+                    $code = $searchResults[0]['code'];
+                }
             }
         }
 
@@ -660,7 +676,8 @@ class CinemaController
             'code',
             'phone',
             'searchResults',
-            'searched'
+            'searched',
+            'privacyNotice'
         ));
     }
 
@@ -670,105 +687,6 @@ class CinemaController
     public function support()
     {
         return view('client/cinema/support');
-    }
-
-    /**
-     * Trang Hồ sơ cá nhân (Profile Page): Thông tin, Đổi mật khẩu, Vé đã đặt gần đây
-     */
-    public function profile()
-    {
-        $user = currentUser();
-        if (!$user) {
-            redirect('/login');
-        }
-        $pdo = Database::pdo();
-        $errors = [];
-        $success = '';
-
-        if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            if (!csrf_check()) {
-                $errors['form'] = 'Phiên làm việc đã hết hạn, vui lòng thử lại.';
-            } elseif ($action === 'update_info') {
-                $fullName = trim($_POST['full_name'] ?? '');
-                $phone    = preg_replace('/\s+/', '', trim($_POST['phone'] ?? ''));
-
-                $len = str_len($fullName);
-                if ($len < 2 || $len > 100) {
-                    $errors['full_name'] = 'Họ tên phải từ 2 đến 100 ký tự.';
-                }
-                if ($phone !== '' && !preg_match('/^0\d{9}$/', $phone)) {
-                    $errors['phone'] = 'Số điện thoại phải gồm 10 số, bắt đầu bằng 0.';
-                }
-
-                if (!$errors) {
-                    $pdo->prepare('UPDATE users SET full_name = ?, phone = ? WHERE id = ?')
-                        ->execute([$fullName, $phone !== '' ? $phone : null, $user['id']]);
-                    $user = currentUser();
-                    $success = 'Đã cập nhật thông tin cá nhân thành công!';
-                }
-            } elseif ($action === 'change_password') {
-                $curPass  = (string)($_POST['current_password'] ?? '');
-                $newPass  = (string)($_POST['new_password'] ?? '');
-                $newPass2 = (string)($_POST['confirm_password'] ?? '');
-
-                $st = $pdo->prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1');
-                $st->execute([$user['id']]);
-                $hash = (string)$st->fetchColumn();
-
-                if (!password_verify($curPass, $hash)) {
-                    $errors['current_password'] = 'Mật khẩu hiện tại không đúng.';
-                } elseif (strlen($newPass) < 6) {
-                    $errors['new_password'] = 'Mật khẩu mới tối thiểu 6 ký tự.';
-                } elseif ($newPass !== $newPass2) {
-                    $errors['confirm_password'] = 'Mật khẩu nhập lại không khớp.';
-                } else {
-                    $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
-                        ->execute([password_hash($newPass, PASSWORD_DEFAULT), $user['id']]);
-                    $success = 'Đã đổi mật khẩu thành công!';
-                }
-            }
-        }
-
-        $stUser = $pdo->prepare('SELECT id, full_name, email, phone, role, points_balance, total_spent, created_at FROM users WHERE id = ? LIMIT 1');
-        $stUser->execute([$user['id']]);
-        $profileUser = $stUser->fetch() ?: $user;
-
-        $spent = (int)($profileUser['total_spent'] ?? 0);
-        $tier  = Loyalty::tier($spent);
-
-        $stOrders = $pdo->prepare(
-            "SELECT o.*, s.starts_at, s.format, m.title AS movie_title, m.poster,
-                    sc.name AS screen_name, c.name AS cinema_name,
-                    GROUP_CONCAT(CONCAT(se.row_label, se.seat_number) ORDER BY se.row_label, se.seat_number SEPARATOR ', ') AS seats_list
-             FROM orders o
-             JOIN showtimes s ON s.id = o.showtime_id
-             JOIN movies m ON m.id = s.movie_id
-             JOIN screens sc ON sc.id = s.screen_id
-             JOIN cinemas c ON c.id = sc.cinema_id
-             LEFT JOIN order_seats os ON os.order_id = o.id
-             LEFT JOIN seats se ON se.id = os.seat_id
-             WHERE o.user_id = ?
-             GROUP BY o.id
-             ORDER BY o.created_at DESC
-             LIMIT 10"
-        );
-        $stOrders->execute([$user['id']]);
-        $recentOrders = $stOrders->fetchAll();
-
-        $stCount = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE user_id = ? AND status = 'completed'");
-        $stCount->execute([$user['id']]);
-        $completedOrdersCount = (int)$stCount->fetchColumn();
-
-        return view('client/cinema/profile', compact(
-            'profileUser',
-            'tier',
-            'spent',
-            'recentOrders',
-            'completedOrdersCount',
-            'errors',
-            'success'
-        ));
     }
 
     /**

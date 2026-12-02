@@ -78,7 +78,6 @@ switch ($path) {
     case '/cinema/points':          echo $client->points();    break;
     case '/cinema/ticket':          echo $client->ticket();    break;
     case '/cinema/support':         echo $client->support();   break;
-    case '/cinema/profile':         echo $client->profile();   break;
     case '/cinema/spa':             echo $client->spa();       break;
 
     case '/login':                  echo $auth->login();       break;
@@ -88,6 +87,7 @@ switch ($path) {
     case '/admin/login':            echo $adminAuth->login();  break;
     case '/admin/logout':           $adminAuth->logout();      break;
 
+    case '/admin':
     case '/admin/cinema':           echo $admin->index();      break;
     case '/admin/cinema/movies':    echo $admin->movies();     break;
     case '/admin/cinema/cinemas':   echo $admin->cinemas();    break;

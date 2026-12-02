@@ -61,7 +61,7 @@ $msg    = $msg ?? '';
         </thead>
         <tbody class="divide-y divide-gray-100">
           <?php foreach ($movies as $mv): ?>
-            <tr class="movie-row hover:bg-gray-50/80 transition-colors" data-title="<?= strtolower(htmlspecialchars($mv['title'])) ?>" data-status="<?= $mv['status'] ?>">
+            <tr class="movie-row hover:bg-gray-50/80 transition-colors" data-title="<?= htmlspecialchars(function_exists('mb_strtolower') ? mb_strtolower($mv['title'], 'UTF-8') : strtolower($mv['title'])) ?>" data-status="<?= $mv['status'] ?>">
               <td class="py-3 px-4">
                 <img src="<?= htmlspecialchars($mv['poster'] ?: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500') ?>" class="w-10 h-14 object-cover rounded-lg border border-gray-200 bg-gray-100">
               </td>
@@ -100,6 +100,7 @@ $msg    = $msg ?? '';
                   </button>
                   <!-- Xóa -->
                   <form method="post" action="/admin/cinema/movies" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phim này khỏi CSDL?');">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="id" value="<?= $mv['id'] ?>">
                     <button type="submit" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors" title="Xóa phim">
@@ -127,6 +128,7 @@ $msg    = $msg ?? '';
     </div>
 
     <form method="post" action="/admin/cinema/movies" id="movie-form" class="space-y-3.5 text-xs">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
       <input type="hidden" name="action" id="form-action" value="add">
       <input type="hidden" name="id" id="form-id" value="">
 
@@ -134,6 +136,20 @@ $msg    = $msg ?? '';
         <label class="block font-semibold text-gray-700 mb-1">Tên phim <span class="text-red-500">*</span></label>
         <input type="text" name="title" id="form-title" required placeholder="Nhập tên phim..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
       </div>
+
+      <?php if (!empty($genresList)): ?>
+      <div id="genres-container">
+        <label class="block font-semibold text-gray-700 mb-1">Thể loại phim</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2.5 rounded-xl bg-gray-50 border border-gray-200">
+          <?php foreach ($genresList as $gn): ?>
+            <label class="flex items-center gap-1.5 text-[11px] text-gray-700 cursor-pointer">
+              <input type="checkbox" name="genres[]" value="<?= (int)$gn['id'] ?>" class="rounded accent-blue-600">
+              <span><?= htmlspecialchars($gn['name']) ?></span>
+            </label>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <?php endif; ?>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -204,6 +220,9 @@ $msg    = $msg ?? '';
     document.getElementById('form-rating').value = '8.0';
     document.getElementById('form-poster').value = '';
     document.getElementById('form-description').value = '';
+    document.querySelectorAll('#genres-container input[type=checkbox]').forEach(cb => cb.checked = false);
+    const gc = document.getElementById('genres-container');
+    if (gc) gc.classList.remove('hidden');
     document.getElementById('movie-modal').classList.remove('hidden');
   }
 
@@ -218,6 +237,8 @@ $msg    = $msg ?? '';
     document.getElementById('form-status').value = mv.status || 'now_showing';
     document.getElementById('form-poster').value = mv.poster || '';
     document.getElementById('form-description').value = mv.description || '';
+    const gc = document.getElementById('genres-container');
+    if (gc) gc.classList.add('hidden');
     document.getElementById('movie-modal').classList.remove('hidden');
   }
 

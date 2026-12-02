@@ -19,16 +19,35 @@ function redirect(string $path): void
 
 function currentUser(): ?array
 {
+    static $cachedUser = null;
+    static $cachedId   = null;
+
     if (empty($_SESSION['user']['id'])) {
+        $cachedUser = null;
+        $cachedId   = null;
         return null;
     }
+
+    $sessId = (int)$_SESSION['user']['id'];
+    if ($cachedUser !== null && $cachedId === $sessId) {
+        return $cachedUser;
+    }
+
     try {
         $st = \App\Core\Database::pdo()->prepare('SELECT id, full_name, email, phone, role, points_balance, total_spent FROM users WHERE id = ? LIMIT 1');
-        $st->execute([$_SESSION['user']['id']]);
+        $st->execute([$sessId]);
         $u = $st->fetch();
         if ($u) {
             $_SESSION['user'] = $u;
+            $cachedUser = $u;
+            $cachedId   = $sessId;
             return $u;
+        } else {
+            // Tài khoản đã bị xóa khỏi CSDL -> hủy session rác
+            unset($_SESSION['user']);
+            $cachedUser = null;
+            $cachedId   = null;
+            return null;
         }
     } catch (\Throwable $e) {}
     return $_SESSION['user'] ?? null;

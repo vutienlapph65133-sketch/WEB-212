@@ -52,6 +52,13 @@ $defaultPhone = $user['phone'] ?? '';
     </a>
   </div>
 
+  <?php if (!empty($_SESSION['checkout_error'])): ?>
+    <div class="mb-6 p-4 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs flex items-center justify-between">
+      <span><?= htmlspecialchars($_SESSION['checkout_error']) ?></span>
+      <?php unset($_SESSION['checkout_error']); ?>
+    </div>
+  <?php endif; ?>
+
   <form method="post" action="/cinema/checkout" id="checkout-form">
     <input type="hidden" name="showtime_id" value="<?= $showtimeId ?>">
     <input type="hidden" name="seats" value="<?= htmlspecialchars($seatsParam) ?>">

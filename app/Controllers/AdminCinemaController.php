@@ -27,6 +27,10 @@ class AdminCinemaController
         )->fetchColumn();
         $totalUsers   = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'customer'")->fetchColumn();
         $totalMovies  = (int)$pdo->query("SELECT COUNT(*) FROM movies WHERE status = 'now_showing'")->fetchColumn();
+        $totalCinemas = (int)$pdo->query("SELECT COUNT(*) FROM cinemas")->fetchColumn();
+        $totalScreens = (int)$pdo->query("SELECT COUNT(*) FROM screens")->fetchColumn();
+        $momoCount    = (int)$pdo->query("SELECT COUNT(*) FROM orders WHERE payment_method = 'momo'")->fetchColumn();
+        $momoPercent  = $totalOrders > 0 ? (int)round(($momoCount / $totalOrders) * 100) : 0;
 
         $recentOrders = $pdo->query(
             "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
@@ -68,6 +72,9 @@ class AdminCinemaController
             'totalTickets',
             'totalUsers',
             'totalMovies',
+            'totalCinemas',
+            'totalScreens',
+            'momoPercent',
             'recentOrders',
             'chartLabels',
             'chartData'
@@ -83,55 +90,72 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
 
-            if ($action === 'add') {
-                $title       = trim($_POST['title'] ?? '');
-                $poster      = trim($_POST['poster'] ?? '');
-                $backdrop    = trim($_POST['backdrop'] ?? '');
-                $duration    = (int)($_POST['duration'] ?? 120);
-                $rating      = (float)($_POST['rating'] ?? 8.0);
-                $ageRating   = trim($_POST['age_rating'] ?? 'P');
-                $director    = trim($_POST['director'] ?? '');
-                $castList    = trim($_POST['cast_list'] ?? '');
-                $language    = trim($_POST['language'] ?? 'Tiếng Việt');
-                $status      = trim($_POST['status'] ?? 'now_showing');
-                $description = trim($_POST['description'] ?? '');
+                if ($action === 'add') {
+                    $title       = trim($_POST['title'] ?? '');
+                    $poster      = trim($_POST['poster'] ?? '');
+                    $backdrop    = trim($_POST['backdrop'] ?? '');
+                    $duration    = (int)($_POST['duration'] ?? 120);
+                    $rating      = (float)($_POST['rating'] ?? 8.0);
+                    $ageRating   = trim($_POST['age_rating'] ?? 'P');
+                    $director    = trim($_POST['director'] ?? '');
+                    $castList    = trim($_POST['cast_list'] ?? '');
+                    $language    = trim($_POST['language'] ?? 'Tiếng Việt');
+                    $status      = trim($_POST['status'] ?? 'now_showing');
+                    $description = trim($_POST['description'] ?? '');
+                    $genres      = (array)($_POST['genres'] ?? []);
 
-                if ($title !== '') {
-                    $stmt = $pdo->prepare(
-                        "INSERT INTO movies (title, poster, backdrop, duration, rating, age_rating, director, cast_list, language, status, description)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-                    );
-                    $stmt->execute([
-                        $title, $poster ?: null, $backdrop ?: null, $duration, $rating, $ageRating,
-                        $director ?: null, $castList ?: null, $language, $status, $description
-                    ]);
-                    $msg = 'Đã thêm phim mới thành công!';
-                }
-            } elseif ($action === 'edit') {
-                $id          = (int)($_POST['id'] ?? 0);
-                $title       = trim($_POST['title'] ?? '');
-                $duration    = (int)($_POST['duration'] ?? 120);
-                $rating      = (float)($_POST['rating'] ?? 8.0);
-                $ageRating   = trim($_POST['age_rating'] ?? 'P');
-                $status      = trim($_POST['status'] ?? 'now_showing');
-                $poster      = trim($_POST['poster'] ?? '');
-                $description = trim($_POST['description'] ?? '');
+                    if ($title !== '') {
+                        $stmt = $pdo->prepare(
+                            "INSERT INTO movies (title, poster, backdrop, duration, rating, age_rating, director, cast_list, language, status, description)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                        );
+                        $stmt->execute([
+                            $title, $poster ?: null, $backdrop ?: null, $duration, $rating, $ageRating,
+                            $director ?: null, $castList ?: null, $language, $status, $description
+                        ]);
+                        $newMovieId = $pdo->lastInsertId();
 
-                if ($id && $title !== '') {
-                    $stmt = $pdo->prepare(
-                        "UPDATE movies SET title = ?, duration = ?, rating = ?, age_rating = ?, status = ?, poster = ?, description = ? WHERE id = ?"
-                    );
-                    $stmt->execute([$title, $duration, $rating, $ageRating, $status, $poster ?: null, $description, $id]);
-                    $msg = 'Đã cập nhật thông tin phim!';
-                }
-            } elseif ($action === 'delete') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("DELETE FROM movies WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã xóa phim thành công!';
+                        if (!empty($genres) && $newMovieId) {
+                            $gStmt = $pdo->prepare("INSERT IGNORE INTO movie_genres (movie_id, genre_id) VALUES (?, ?)");
+                            foreach ($genres as $gId) {
+                                if ((int)$gId > 0) $gStmt->execute([$newMovieId, (int)$gId]);
+                            }
+                        }
+                        $msg = 'Đã thêm phim mới thành công!';
+                    }
+                } elseif ($action === 'edit') {
+                    $id          = (int)($_POST['id'] ?? 0);
+                    $title       = trim($_POST['title'] ?? '');
+                    $duration    = (int)($_POST['duration'] ?? 120);
+                    $rating      = (float)($_POST['rating'] ?? 8.0);
+                    $ageRating   = trim($_POST['age_rating'] ?? 'P');
+                    $status      = trim($_POST['status'] ?? 'now_showing');
+                    $poster      = trim($_POST['poster'] ?? '');
+                    $description = trim($_POST['description'] ?? '');
+
+                    if ($id && $title !== '') {
+                        $stmt = $pdo->prepare(
+                            "UPDATE movies SET title = ?, duration = ?, rating = ?, age_rating = ?, status = ?, poster = ?, description = ? WHERE id = ?"
+                        );
+                        $stmt->execute([$title, $duration, $rating, $ageRating, $status, $poster ?: null, $description, $id]);
+                        $msg = 'Đã cập nhật thông tin phim!';
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM movies WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $msg = 'Đã xóa phim thành công!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa phim: phim này đang có suất chiếu hoặc dữ liệu vé liên kết.';
+                        }
+                    }
                 }
             }
         }
@@ -147,7 +171,9 @@ class AdminCinemaController
              ORDER BY m.id DESC"
         )->fetchAll();
 
-        return view('admin/cinema/movies', compact('movies', 'msg'));
+        $genresList = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC")->fetchAll();
+
+        return view('admin/cinema/movies', compact('movies', 'genresList', 'msg'));
     }
 
     /**
@@ -159,30 +185,53 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            if ($action === 'add') {
-                $name    = trim($_POST['name'] ?? '');
-                $address = trim($_POST['address'] ?? '');
-                $city    = trim($_POST['city'] ?? '');
-                $phone   = trim($_POST['phone'] ?? '');
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'add') {
+                    $name    = trim($_POST['name'] ?? '');
+                    $address = trim($_POST['address'] ?? '');
+                    $city    = trim($_POST['city'] ?? '');
+                    $phone   = trim($_POST['phone'] ?? '');
 
-                if ($name !== '' && $address !== '') {
-                    $stmt = $pdo->prepare("INSERT INTO cinemas (name, address, city, phone) VALUES (?, ?, ?, ?)");
-                    $stmt->execute([$name, $address, $city, $phone]);
-                    $cinemaId = $pdo->lastInsertId();
+                    if ($name !== '' && $address !== '') {
+                        $stmt = $pdo->prepare("INSERT INTO cinemas (name, address, city, phone) VALUES (?, ?, ?, ?)");
+                        $stmt->execute([$name, $address, $city, $phone]);
+                        $cinemaId = (int)$pdo->lastInsertId();
 
-                    $screenStmt = $pdo->prepare("INSERT INTO screens (cinema_id, name) VALUES (?, ?)");
-                    $screenStmt->execute([$cinemaId, 'Phòng 1']);
-                    $screenStmt->execute([$cinemaId, 'Phòng 2']);
+                        $screenStmt = $pdo->prepare("INSERT INTO screens (cinema_id, name) VALUES (?, ?)");
+                        $screenStmt->execute([$cinemaId, 'Phòng 1']);
+                        $sc1 = (int)$pdo->lastInsertId();
+                        $screenStmt->execute([$cinemaId, 'Phòng 2']);
+                        $sc2 = (int)$pdo->lastInsertId();
 
-                    $msg = 'Đã thêm cụm rạp mới thành công!';
-                }
-            } elseif ($action === 'delete') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("DELETE FROM cinemas WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã xóa cụm rạp!';
+                        // Tự động tạo 96 ghế chuẩn (A-H, 1-12) cho các phòng chiếu mới
+                        $seatInsert = $pdo->prepare("INSERT INTO seats (screen_id, row_label, seat_number, seat_type) VALUES (?, ?, ?, ?)");
+                        foreach ([$sc1, $sc2] as $scId) {
+                            if ($scId > 0) {
+                                foreach (['A','B','C','D','E','F','G','H'] as $r) {
+                                    $stype = in_array($r, ['D','E','F']) ? 'vip' : ($r === 'H' ? 'couple' : 'standard');
+                                    for ($n = 1; $n <= 12; $n++) {
+                                        $seatInsert->execute([$scId, $r, $n, $stype]);
+                                    }
+                                }
+                            }
+                        }
+
+                        $msg = 'Đã thêm cụm rạp mới và tạo sơ đồ ghế tự động!';
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM cinemas WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $msg = 'Đã xóa cụm rạp!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa cụm rạp: đang có suất chiếu hoặc dữ liệu vé liên kết.';
+                        }
+                    }
                 }
             }
         }
@@ -208,28 +257,36 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            if ($action === 'add') {
-                $movieId   = (int)($_POST['movie_id'] ?? 0);
-                $screenId  = (int)($_POST['screen_id'] ?? 0);
-                $startsAt  = trim($_POST['starts_at'] ?? '');
-                $format    = trim($_POST['format'] ?? '2D');
-                $basePrice = (int)($_POST['base_price'] ?? 75000);
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'add') {
+                    $movieId   = (int)($_POST['movie_id'] ?? 0);
+                    $screenId  = (int)($_POST['screen_id'] ?? 0);
+                    $startsAt  = str_replace('T', ' ', trim($_POST['starts_at'] ?? ''));
+                    $format    = trim($_POST['format'] ?? '2D');
+                    $basePrice = (int)($_POST['base_price'] ?? 75000);
 
-                if ($movieId && $screenId && !empty($startsAt)) {
-                    $stmt = $pdo->prepare(
-                        "INSERT INTO showtimes (movie_id, screen_id, starts_at, format, base_price)
-                         VALUES (?, ?, ?, ?, ?)"
-                    );
-                    $stmt->execute([$movieId, $screenId, $startsAt, $format, $basePrice]);
-                    $msg = 'Đã tạo suất chiếu mới thành công!';
-                }
-            } elseif ($action === 'delete') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("DELETE FROM showtimes WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã xóa suất chiếu!';
+                    if ($movieId && $screenId && !empty($startsAt)) {
+                        $stmt = $pdo->prepare(
+                            "INSERT INTO showtimes (movie_id, screen_id, starts_at, format, base_price)
+                             VALUES (?, ?, ?, ?, ?)"
+                        );
+                        $stmt->execute([$movieId, $screenId, $startsAt, $format, $basePrice]);
+                        $msg = 'Đã tạo suất chiếu mới thành công!';
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM showtimes WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $msg = 'Đã xóa suất chiếu!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa suất chiếu: suất này đã có đơn đặt vé liên kết.';
+                        }
+                    }
                 }
             }
         }
@@ -263,41 +320,55 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            if ($action === 'update_status') {
-                $id = (int)($_POST['id'] ?? 0);
-                $status = trim($_POST['status'] ?? 'completed');
-                if ($id && in_array($status, ['pending', 'completed', 'cancelled'])) {
-                    $pdo->beginTransaction();
-                    try {
-                        $old = $pdo->prepare("SELECT status FROM orders WHERE id = ? FOR UPDATE");
-                        $old->execute([$id]);
-                        $oldStatus = $old->fetchColumn();
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'update_status') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    $status = trim($_POST['status'] ?? 'completed');
+                    if ($id && in_array($status, ['pending', 'completed', 'cancelled'])) {
+                        $pdo->beginTransaction();
+                        try {
+                            $old = $pdo->prepare("SELECT status FROM orders WHERE id = ? FOR UPDATE");
+                            $old->execute([$id]);
+                            $oldStatus = $old->fetchColumn();
 
-                        $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
-                        $stmt->execute([$status, $id]);
+                            $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
+                            $stmt->execute([$status, $id]);
 
-                        if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
-                            $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$id]);
-                            if ($oldStatus === 'completed') {
-                                Loyalty::refundOrder($pdo, $id);
+                            if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
+                                $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$id]);
+                                if ($oldStatus === 'completed') {
+                                    Loyalty::refundOrder($pdo, $id);
+                                }
                             }
+                            $pdo->commit();
+                            $msg = "Đã cập nhật trạng thái đơn sang '{$status}'!";
+                        } catch (\Exception $e) {
+                            if ($pdo->inTransaction()) {
+                                $pdo->rollBack();
+                            }
+                            $msg = 'Không cập nhật được đơn: ' . $e->getMessage();
                         }
-                        $pdo->commit();
-                        $msg = "Đã cập nhật trạng thái đơn sang '{$status}'!";
-                    } catch (\Exception $e) {
-                        if ($pdo->inTransaction()) {
-                            $pdo->rollBack();
-                        }
-                        $msg = 'Không cập nhật được đơn: ' . $e->getMessage();
                     }
-                }
-            } elseif ($action === 'delete') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("DELETE FROM orders WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã xóa đơn hàng!';
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        $pdo->beginTransaction();
+                        try {
+                            Loyalty::refundOrder($pdo, $id);
+                            $stmt = $pdo->prepare("DELETE FROM orders WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $pdo->commit();
+                            $msg = 'Đã xóa đơn hàng & hoàn trả điểm!';
+                        } catch (\Throwable $e) {
+                            if ($pdo->inTransaction()) {
+                                $pdo->rollBack();
+                            }
+                            $msg = 'Lỗi khi xóa đơn: ' . $e->getMessage();
+                        }
+                    }
                 }
             }
         }
@@ -328,24 +399,37 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            $id = (int)($_POST['id'] ?? 0);
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                $id = (int)($_POST['id'] ?? 0);
 
-            if ($action === 'change_role' && $id) {
-                $role = trim($_POST['role'] ?? 'customer');
-                if (in_array($role, ['customer', 'admin'])) {
-                    $stmt = $pdo->prepare("UPDATE users SET role = ? WHERE id = ?");
-                    $stmt->execute([$role, $id]);
-                    $msg = 'Đã cập nhật vai trò người dùng!';
+                if ($action === 'change_role' && $id) {
+                    $role = trim($_POST['role'] ?? 'customer');
+                    if (in_array($role, ['customer', 'admin'])) {
+                        $stmt = $pdo->prepare("UPDATE users SET role = ? WHERE id = ?");
+                        $stmt->execute([$role, $id]);
+                        $msg = 'Đã cập nhật vai trò người dùng!';
+                    }
+                } elseif ($action === 'update_points' && $id) {
+                    $points = max(0, (int)($_POST['points_balance'] ?? 0));
+                    Loyalty::adjustPoints($pdo, $id, $points);
+                    $msg = 'Đã cập nhật điểm thưởng & ghi lịch sử giao dịch!';
+                } elseif ($action === 'delete' && $id) {
+                    $currentId = (int)(currentUser()['id'] ?? 0);
+                    if ($id === $currentId) {
+                        $msg = 'Không thể tự xóa tài khoản quản trị đang đăng nhập của bạn!';
+                    } else {
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $msg = 'Đã xóa người dùng!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa người dùng: tài khoản này đã có lịch sử đơn hàng.';
+                        }
+                    }
                 }
-            } elseif ($action === 'update_points' && $id) {
-                $points = max(0, (int)($_POST['points_balance'] ?? 0));
-                Loyalty::adjustPoints($pdo, $id, $points);
-                $msg = 'Đã cập nhật điểm thưởng & ghi lịch sử giao dịch!';
-            } elseif ($action === 'delete' && $id) {
-                $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
-                $stmt->execute([$id]);
-                $msg = 'Đã xóa người dùng!';
             }
         }
 
@@ -363,58 +447,74 @@ class AdminCinemaController
         $msg = '';
 
         if (isPost()) {
-            $action = $_POST['action'] ?? '';
-            if ($action === 'add') {
-                $code          = strtoupper(trim($_POST['code'] ?? ''));
-                $description   = trim($_POST['description'] ?? '');
-                $discountType  = trim($_POST['discount_type'] ?? 'percent');
-                $discountValue = (int)($_POST['discount_value'] ?? 0);
-                $expiresAt     = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'add') {
+                    $code          = strtoupper(trim($_POST['code'] ?? ''));
+                    $description   = trim($_POST['description'] ?? '');
+                    $discountType  = trim($_POST['discount_type'] ?? 'percent');
+                    $discountValue = (int)($_POST['discount_value'] ?? 0);
+                    $expiresAt     = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
 
-                if ($code !== '' && $discountValue > 0 && in_array($discountType, ['percent', 'fixed'])) {
-                    try {
-                        $stmt = $pdo->prepare(
-                            "INSERT INTO promotions (code, description, discount_type, discount_value, expires_at, is_active)
-                             VALUES (?, ?, ?, ?, ?, 1)"
-                        );
-                        $stmt->execute([$code, $description, $discountType, $discountValue, $expiresAt]);
-                        $msg = 'Đã tạo mã khuyến mãi mới thành công!';
-                    } catch (\PDOException $e) {
-                        $msg = 'Lỗi: Mã khuyến mãi này đã tồn tại trong CSDL.';
+                    if ($discountType === 'percent') {
+                        $discountValue = min(100, max(1, $discountValue));
                     }
-                }
-            } elseif ($action === 'edit') {
-                $id            = (int)($_POST['id'] ?? 0);
-                $code          = strtoupper(trim($_POST['code'] ?? ''));
-                $description   = trim($_POST['description'] ?? '');
-                $discountType  = trim($_POST['discount_type'] ?? 'percent');
-                $discountValue = (int)($_POST['discount_value'] ?? 0);
-                $expiresAt     = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
 
-                if ($id && $code !== '' && $discountValue > 0 && in_array($discountType, ['percent', 'fixed'])) {
-                    try {
-                        $stmt = $pdo->prepare(
-                            "UPDATE promotions SET code = ?, description = ?, discount_type = ?, discount_value = ?, expires_at = ? WHERE id = ?"
-                        );
-                        $stmt->execute([$code, $description, $discountType, $discountValue, $expiresAt, $id]);
-                        $msg = 'Đã cập nhật mã khuyến mãi!';
-                    } catch (\PDOException $e) {
-                        $msg = 'Lỗi: Mã khuyến mãi bị trùng với mã khác.';
+                    if ($code !== '' && $discountValue > 0 && in_array($discountType, ['percent', 'fixed'])) {
+                        try {
+                            $stmt = $pdo->prepare(
+                                "INSERT INTO promotions (code, description, discount_type, discount_value, expires_at, is_active)
+                                 VALUES (?, ?, ?, ?, ?, 1)"
+                            );
+                            $stmt->execute([$code, $description, $discountType, $discountValue, $expiresAt]);
+                            $msg = 'Đã tạo mã khuyến mãi mới thành công!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Lỗi: Mã khuyến mãi này đã tồn tại trong CSDL.';
+                        }
                     }
-                }
-            } elseif ($action === 'toggle') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("UPDATE promotions SET is_active = 1 - is_active WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã thay đổi trạng thái kích hoạt của mã khuyến mãi!';
-                }
-            } elseif ($action === 'delete') {
-                $id = (int)($_POST['id'] ?? 0);
-                if ($id) {
-                    $stmt = $pdo->prepare("DELETE FROM promotions WHERE id = ?");
-                    $stmt->execute([$id]);
-                    $msg = 'Đã xóa mã khuyến mãi!';
+                } elseif ($action === 'edit') {
+                    $id            = (int)($_POST['id'] ?? 0);
+                    $code          = strtoupper(trim($_POST['code'] ?? ''));
+                    $description   = trim($_POST['description'] ?? '');
+                    $discountType  = trim($_POST['discount_type'] ?? 'percent');
+                    $discountValue = (int)($_POST['discount_value'] ?? 0);
+                    $expiresAt     = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
+
+                    if ($discountType === 'percent') {
+                        $discountValue = min(100, max(1, $discountValue));
+                    }
+
+                    if ($id && $code !== '' && $discountValue > 0 && in_array($discountType, ['percent', 'fixed'])) {
+                        try {
+                            $stmt = $pdo->prepare(
+                                "UPDATE promotions SET code = ?, description = ?, discount_type = ?, discount_value = ?, expires_at = ? WHERE id = ?"
+                            );
+                            $stmt->execute([$code, $description, $discountType, $discountValue, $expiresAt, $id]);
+                            $msg = 'Đã cập nhật mã khuyến mãi!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Lỗi: Mã khuyến mãi bị trùng với mã khác.';
+                        }
+                    }
+                } elseif ($action === 'toggle') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        $stmt = $pdo->prepare("UPDATE promotions SET is_active = 1 - is_active WHERE id = ?");
+                        $stmt->execute([$id]);
+                        $msg = 'Đã thay đổi trạng thái kích hoạt của mã khuyến mãi!';
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        try {
+                            $stmt = $pdo->prepare("DELETE FROM promotions WHERE id = ?");
+                            $stmt->execute([$id]);
+                            $msg = 'Đã xóa mã khuyến mãi!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa voucher: mã này đã được áp dụng trong đơn hàng.';
+                        }
+                    }
                 }
             }
         }

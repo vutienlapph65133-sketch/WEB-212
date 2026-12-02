@@ -80,6 +80,7 @@ $msg    = $msg ?? '';
                 </td>
                 <td class="py-3.5 px-4 text-right">
                   <form method="post" action="/admin/cinema/orders" class="inline-flex items-center gap-1">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                     <input type="hidden" name="action" value="update_status">
                     <input type="hidden" name="id" value="<?= $od['id'] ?>">
                     <select name="status" onchange="this.form.submit()" class="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-700 focus:outline-none focus:border-blue-600">

@@ -1,5 +1,9 @@
-# Đặt ở thư mục gốc project: chặn mở trực tiếp mã nguồn và file SQL qua trình duyệt.
-# Chỉ thư mục public/ được phép truy cập.
 RewriteEngine On
-RewriteRule ^(app|database)(/|$) - [F,L]
-RewriteRule ^README\.md$ - [F,L]
+RewriteBase /WEB-212/
+
+# Bỏ qua nếu file hoặc thư mục thực sự tồn tại (CSS, JS, ảnh...)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Đẩy toàn bộ đường dẫn về index.php dưới dạng $_GET['url']
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]

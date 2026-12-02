@@ -60,6 +60,7 @@ $msg     = $msg ?? '';
               <td class="py-3.5 px-4 font-bold text-gray-900"><?= (int)$c['seats_count'] ?> ghế</td>
               <td class="py-3.5 px-4 text-right">
                 <form method="post" action="/admin/cinema/cinemas" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa cụm rạp này? Toàn bộ phòng chiếu và suất chiếu đi kèm cũng sẽ bị xóa.');">
+                  <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="id" value="<?= $c['id'] ?>">
                   <button type="submit" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors" title="Xóa rạp">
@@ -86,6 +87,7 @@ $msg     = $msg ?? '';
     </div>
 
     <form method="post" action="/admin/cinema/cinemas" class="space-y-3.5 text-xs">
+      <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
       <input type="hidden" name="action" value="add">
 
       <div>

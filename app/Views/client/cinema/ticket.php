@@ -187,11 +187,11 @@ $searched      = $searched ?? false;
 
   <?php elseif ($searched): ?>
     <div class="text-center py-16 bg-gray-900/40 rounded-3xl border border-gray-800">
-      <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="alert-circle" class="w-6 h-6"></i>
+      <div class="w-12 h-12 rounded-full <?= !empty($privacyNotice) ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400' ?> flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="<?= !empty($privacyNotice) ? 'shield-alert' : 'alert-circle' ?>" class="w-6 h-6"></i>
       </div>
-      <h3 class="text-white text-base font-bold mb-1">Không tìm thấy vé</h3>
-      <p class="text-xs text-gray-400 max-w-sm mx-auto">Vui lòng kiểm tra lại mã đơn hàng hoặc số điện thoại đã sử dụng khi đặt vé.</p>
+      <h3 class="text-white text-base font-bold mb-1"><?= !empty($privacyNotice) ? 'Xác minh bảo mật' : 'Không tìm thấy vé' ?></h3>
+      <p class="text-xs text-gray-400 max-w-sm mx-auto"><?= htmlspecialchars($privacyNotice ?? 'Vui lòng kiểm tra lại mã đơn hàng hoặc số điện thoại đã sử dụng khi đặt vé.') ?></p>
     </div>
   <?php else: ?>
     <!-- Hướng dẫn mặc định khi chưa tìm -->

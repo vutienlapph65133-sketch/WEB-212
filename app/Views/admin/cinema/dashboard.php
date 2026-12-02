@@ -11,6 +11,9 @@ $totalTickets = $totalTickets ?? 0;
 $totalOrders  = $totalOrders ?? 0;
 $totalUsers   = $totalUsers ?? 0;
 $totalMovies  = $totalMovies ?? 0;
+$totalCinemas = $totalCinemas ?? 0;
+$totalScreens = $totalScreens ?? 0;
+$momoPercent  = $momoPercent ?? 0;
 $recentOrders = $recentOrders ?? [];
 $chartLabels  = $chartLabels ?? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 $chartData    = $chartData ?? [0, 0, 0, 0, 0, 0, 0];
@@ -107,15 +110,15 @@ $chartData    = $chartData ?? [0, 0, 0, 0, 0, 0, 0];
         </div>
         <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50">
           <span class="font-semibold text-gray-700">Tổng số rạp</span>
-          <span class="font-bold text-gray-900">4 cụm rạp</span>
+          <span class="font-bold text-gray-900"><?= (int)$totalCinemas ?> cụm rạp</span>
         </div>
         <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50">
           <span class="font-semibold text-gray-700">Phòng chiếu kích hoạt</span>
-          <span class="font-bold text-gray-900">36 phòng</span>
+          <span class="font-bold text-gray-900"><?= (int)$totalScreens ?> phòng</span>
         </div>
         <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50">
           <span class="font-semibold text-gray-700">Tỉ lệ thanh toán MoMo</span>
-          <span class="font-bold text-pink-600">65%</span>
+          <span class="font-bold text-pink-600"><?= (int)$momoPercent ?>%</span>
         </div>
       </div>
     </div>
