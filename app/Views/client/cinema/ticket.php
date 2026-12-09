@@ -191,7 +191,14 @@ $searched      = $searched ?? false;
         <i data-lucide="<?= !empty($privacyNotice) ? 'shield-alert' : 'alert-circle' ?>" class="w-6 h-6"></i>
       </div>
       <h3 class="text-white text-base font-bold mb-1"><?= !empty($privacyNotice) ? 'Xác minh bảo mật' : 'Không tìm thấy vé' ?></h3>
-      <p class="text-xs text-gray-400 max-w-sm mx-auto"><?= htmlspecialchars($privacyNotice ?? 'Vui lòng kiểm tra lại mã đơn hàng hoặc số điện thoại đã sử dụng khi đặt vé.') ?></p>
+      <p class="text-xs text-gray-400 max-w-sm mx-auto"><?= htmlspecialchars(!empty($privacyNotice) ? $privacyNotice : 'Vui lòng kiểm tra lại mã đơn hàng hoặc số điện thoại đã sử dụng khi đặt vé.') ?></p>
+      <?php if (!empty($privacyNotice) && !currentUser()): ?>
+        <div class="mt-4">
+          <a href="/login" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs transition-colors">
+            Đăng nhập ngay
+          </a>
+        </div>
+      <?php endif; ?>
     </div>
   <?php else: ?>
     <!-- Hướng dẫn mặc định khi chưa tìm -->
