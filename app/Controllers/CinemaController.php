@@ -620,71 +620,97 @@ class CinemaController
         $user = currentUser();
         $privacyNotice = '';
 
-        if ($phone !== '') {
+        if (!$user && ($phone !== '' || $code !== '')) {
             $searched = true;
-            $canSearchPhoneOnly = ($user && ($user['phone'] === $phone || isAdmin()));
+            $privacyNotice = 'Vì lý do bảo mật, vui lòng đăng nhập tài khoản đã đặt vé để xem thông tin vé điện tử.';
+            if ($code !== '' && preg_match('/^[A-Za-z0-9\-]+$/', $code)) {
+                $_SESSION['redirect_after_login'] = '/cinema/ticket?code=' . urlencode($code);
+                $_SESSION['auth_notice'] = $privacyNotice;
+            }
+        } else {
+            if ($phone !== '') {
+                $searched = true;
+                $userPhone = (string)($user['phone'] ?? '');
+                $canSearchPhone = isAdmin() || ($userPhone !== '' && $userPhone === $phone);
 
-            if (!$canSearchPhoneOnly && $code === '') {
-                $privacyNotice = 'Vì lý do bảo mật, vui lòng nhập kèm Mã vé (ORD-...) hoặc đăng nhập tài khoản để tra cứu theo số điện thoại.';
-            } else {
-                $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
-                        FROM orders o
-                        JOIN showtimes s ON s.id = o.showtime_id
-                        JOIN movies m ON m.id = s.movie_id
-                        JOIN screens sc ON sc.id = s.screen_id
-                        JOIN cinemas c ON c.id = sc.cinema_id
-                        WHERE o.customer_phone = ?";
-                $params = [$phone];
-                if ($code !== '') {
-                    $sql .= " AND o.code = ?";
-                    $params[] = $code;
-                }
-                $sql .= " ORDER BY o.created_at DESC";
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute($params);
-                $searchResults = $stmt->fetchAll();
-                if (!empty($searchResults)) {
-                    $code = $searchResults[0]['code'];
+                if (!$canSearchPhone) {
+                    $privacyNotice = 'Vì lý do bảo mật, bạn chỉ có thể tra cứu vé bằng số điện thoại của tài khoản đang đăng nhập.';
+                    $code = '';
+                } else {
+                    $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                            FROM orders o
+                            JOIN showtimes s ON s.id = o.showtime_id
+                            JOIN movies m ON m.id = s.movie_id
+                            JOIN screens sc ON sc.id = s.screen_id
+                            JOIN cinemas c ON c.id = sc.cinema_id
+                            WHERE o.customer_phone = ?";
+                    $params = [$phone];
+                    if (!isAdmin()) {
+                        $sql .= " AND (o.user_id = ? OR o.user_id IS NULL)";
+                        $params[] = (int)$user['id'];
+                    }
+                    if ($code !== '') {
+                        $sql .= " AND o.code = ?";
+                        $params[] = $code;
+                    }
+                    $sql .= " ORDER BY o.created_at DESC";
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute($params);
+                    $searchResults = $stmt->fetchAll();
+                    if ($code === '' && !empty($searchResults)) {
+                        $code = $searchResults[0]['code'];
+                    }
                 }
             }
-        }
 
-        if ($code !== '') {
-            $searched = true;
-            $stmt = $pdo->prepare(
-                "SELECT o.*, s.starts_at, s.format, m.title AS movie_title, m.poster, m.age_rating,
-                        sc.name AS screen_name, c.name AS cinema_name, c.address AS cinema_address,
-                        p.code AS promo_code
-                 FROM orders o
-                 JOIN showtimes s ON s.id = o.showtime_id
-                 JOIN movies m ON m.id = s.movie_id
-                 JOIN screens sc ON sc.id = s.screen_id
-                 JOIN cinemas c ON c.id = sc.cinema_id
-                 LEFT JOIN promotions p ON p.id = o.promotion_id
-                 WHERE o.code = ? LIMIT 1"
-            );
-            $stmt->execute([$code]);
-            $order = $stmt->fetch();
-
-            if ($order) {
-                $sStmt = $pdo->prepare(
-                    "SELECT os.*, se.row_label, se.seat_number, se.seat_type
-                     FROM order_seats os
-                     JOIN seats se ON se.id = os.seat_id
-                     WHERE os.order_id = ?
-                     ORDER BY se.row_label, se.seat_number"
+            if ($code !== '' && $privacyNotice === '') {
+                $searched = true;
+                $stmt = $pdo->prepare(
+                    "SELECT o.*, s.starts_at, s.format, m.title AS movie_title, m.poster, m.age_rating,
+                            sc.name AS screen_name, c.name AS cinema_name, c.address AS cinema_address,
+                            p.code AS promo_code
+                     FROM orders o
+                     JOIN showtimes s ON s.id = o.showtime_id
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN screens sc ON sc.id = s.screen_id
+                     JOIN cinemas c ON c.id = sc.cinema_id
+                     LEFT JOIN promotions p ON p.id = o.promotion_id
+                     WHERE o.code = ? LIMIT 1"
                 );
-                $sStmt->execute([$order['id']]);
-                $seats = $sStmt->fetchAll();
+                $stmt->execute([$code]);
+                $fetchedOrder = $stmt->fetch();
 
-                $cStmt = $pdo->prepare(
-                    "SELECT oc.*, c.name, c.icon
-                     FROM order_combos oc
-                     JOIN combos c ON c.id = oc.combo_id
-                     WHERE oc.order_id = ?"
-                );
-                $cStmt->execute([$order['id']]);
-                $combos = $cStmt->fetchAll();
+                if ($fetchedOrder) {
+                    $isOwner = isAdmin()
+                        || (!empty($fetchedOrder['user_id']) && (int)$fetchedOrder['user_id'] === (int)$user['id'])
+                        || (empty($fetchedOrder['user_id']) && !empty($user['phone']) && $user['phone'] === ($fetchedOrder['customer_phone'] ?? ''));
+
+                    if (!$isOwner) {
+                        $order = null;
+                        $searchResults = [];
+                        $privacyNotice = 'Bạn không có quyền xem vé thuộc về tài khoản khác.';
+                    } else {
+                        $order = $fetchedOrder;
+                        $sStmt = $pdo->prepare(
+                            "SELECT os.*, se.row_label, se.seat_number, se.seat_type
+                             FROM order_seats os
+                             JOIN seats se ON se.id = os.seat_id
+                             WHERE os.order_id = ?
+                             ORDER BY se.row_label, se.seat_number"
+                        );
+                        $sStmt->execute([$order['id']]);
+                        $seats = $sStmt->fetchAll();
+
+                        $cStmt = $pdo->prepare(
+                            "SELECT oc.*, c.name, c.icon
+                             FROM order_combos oc
+                             JOIN combos c ON c.id = oc.combo_id
+                             WHERE oc.order_id = ?"
+                        );
+                        $cStmt->execute([$order['id']]);
+                        $combos = $cStmt->fetchAll();
+                    }
+                }
             }
         }
 
