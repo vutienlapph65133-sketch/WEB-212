@@ -12,6 +12,7 @@ class AuthController
     public function login()
     {
         if (currentUser()) {
+            unset($_SESSION['auth_notice'], $_SESSION['redirect_after_login']);
             redirect(isAdmin() ? '/admin/cinema' : '/cinema');
         }
 
@@ -32,6 +33,11 @@ class AuthController
                     $user = findUserByEmail($email);
                     if ($user && password_verify($pass, $user['password_hash'])) {
                         loginUser($user);
+                        $next = $_SESSION['redirect_after_login'] ?? '';
+                        unset($_SESSION['redirect_after_login'], $_SESSION['auth_notice']);
+                        if (is_string($next) && $next !== '' && strpos($next, '/') === 0 && strpos($next, '//') !== 0) {
+                            redirect($next);
+                        }
                         redirect($user['role'] === 'admin' ? '/admin/cinema' : '/cinema');
                     }
                     loginFailed();
@@ -48,6 +54,7 @@ class AuthController
     public function register()
     {
         if (currentUser()) {
+            unset($_SESSION['auth_notice'], $_SESSION['redirect_after_login']);
             redirect('/cinema');
         }
 
@@ -102,6 +109,11 @@ class AuthController
                             'email'     => $old['email'],
                             'role'      => 'customer',
                         ]);
+                        $next = $_SESSION['redirect_after_login'] ?? '';
+                        unset($_SESSION['redirect_after_login'], $_SESSION['auth_notice']);
+                        if (is_string($next) && $next !== '' && strpos($next, '/') === 0 && strpos($next, '//') !== 0) {
+                            redirect($next);
+                        }
                         redirect('/cinema');
                     }
                 } catch (\PDOException $e) {

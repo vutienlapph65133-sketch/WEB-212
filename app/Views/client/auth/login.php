@@ -17,6 +17,16 @@ include __DIR__ . '/../cinema/layouts/header.php';
       <p class="text-xs text-gray-400 mt-1">Đăng nhập để đặt vé và xem lại vé của bạn.</p>
     </div>
 
+    <?php
+      $authNotice = $_SESSION['auth_notice'] ?? null;
+      unset($_SESSION['auth_notice']);
+    ?>
+    <?php if (!empty($authNotice)): ?>
+      <div class="mb-4 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium">
+        <?= $h($authNotice) ?>
+      </div>
+    <?php endif; ?>
+
     <?php if (!empty($error)): ?>
       <div class="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium">
         <?= $h($error) ?>

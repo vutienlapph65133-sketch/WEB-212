@@ -63,6 +63,16 @@ $firstCinemaId = !empty($cinemas) ? $cinemas[0]['id'] : 1;
     Lịch Chiếu & Suất Chiếu
   </h2>
 
+  <?php if (!currentUser()): ?>
+    <div class="mb-6 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+      <span>Bạn cần đăng nhập hoặc đăng ký tài khoản trước khi chọn ghế và thanh toán vé.</span>
+      <div class="flex items-center gap-2">
+        <a href="/login" class="px-3 py-1.5 rounded-lg bg-amber-500 text-gray-950 font-semibold text-xs hover:bg-amber-400 transition">Đăng nhập</a>
+        <a href="/register" class="px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-300 font-semibold text-xs hover:bg-amber-500/10 transition">Đăng ký</a>
+      </div>
+    </div>
+  <?php endif; ?>
+
   <!-- Cinema selector buttons -->
   <div class="flex flex-wrap gap-2 mb-8" id="cinema-tabs">
     <?php foreach ($cinemas as $idx => $c): ?>

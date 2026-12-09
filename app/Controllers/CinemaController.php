@@ -155,6 +155,13 @@ class CinemaController
      */
     public function seats()
     {
+        if (!currentUser()) {
+            $showtimeId = (int)($_GET['showtime_id'] ?? 1);
+            $_SESSION['redirect_after_login'] = '/cinema/seats?showtime_id=' . ($showtimeId > 0 ? $showtimeId : 1);
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập hoặc đăng ký tài khoản để chọn ghế và đặt vé.';
+            redirect('/login');
+        }
+
         $pdo = Database::pdo();
         $showtimeId = (int)($_GET['showtime_id'] ?? 1);
 
@@ -229,6 +236,16 @@ class CinemaController
     {
         $pdo = Database::pdo();
         $user = currentUser();
+        if (!$user) {
+            if (isPost()) {
+                $sid = (int)($_POST['showtime_id'] ?? 0);
+                $_SESSION['redirect_after_login'] = $sid > 0 ? "/cinema/seats?showtime_id={$sid}" : '/cinema';
+            } else {
+                $_SESSION['redirect_after_login'] = '/cinema/checkout' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '');
+            }
+            $_SESSION['auth_notice'] = 'Vui lòng đăng nhập hoặc đăng ký tài khoản để thanh toán đặt vé.';
+            redirect('/login');
+        }
 
         // ── XỬ LÝ POST: KHÁCH HÀNG XÁC NHẬN ĐẶT VÉ & THANH TOÁN ──
         if (isPost()) {
@@ -368,11 +385,13 @@ class CinemaController
             // Transaction lưu đơn + điểm thưởng
             $pdo->beginTransaction();
             try {
-                $userId  = $user ? (int)$user['id'] : null;
-                $balance = $userId ? Loyalty::lockBalance($pdo, $userId) : null;
+                $userId  = (int)$user['id'];
+                $balance = Loyalty::lockBalance($pdo, $userId);
                 if ($balance === null) {
-                    $userId  = null;
-                    $balance = 0;
+                    $pdo->rollBack();
+                    logoutUser();
+                    $_SESSION['auth_notice'] = 'Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại để đặt vé.';
+                    redirect('/login');
                 }
 
                 $pointsUsed = 0;
