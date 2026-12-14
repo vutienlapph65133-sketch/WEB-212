@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\CatalogSync;
 use App\Core\Database;
 use App\Core\Loyalty;
 use PDO;
@@ -126,7 +127,8 @@ class AdminCinemaController
                                 if ((int)$gId > 0) $gStmt->execute([$newMovieId, (int)$gId]);
                             }
                         }
-                        $msg = 'Đã thêm phim mới thành công!';
+                        CatalogSync::exportFromDb($pdo);
+                        $msg = 'Đã thêm phim mới thành công và cập nhật file đồng bộ (database/catalog_sync.json)!';
                     }
                 } elseif ($action === 'edit') {
                     $id          = (int)($_POST['id'] ?? 0);
@@ -143,19 +145,28 @@ class AdminCinemaController
                             "UPDATE movies SET title = ?, duration = ?, rating = ?, age_rating = ?, status = ?, poster = ?, description = ? WHERE id = ?"
                         );
                         $stmt->execute([$title, $duration, $rating, $ageRating, $status, $poster ?: null, $description, $id]);
-                        $msg = 'Đã cập nhật thông tin phim!';
+                        CatalogSync::exportFromDb($pdo);
+                        $msg = 'Đã cập nhật thông tin phim và file đồng bộ!';
                     }
                 } elseif ($action === 'delete') {
                     $id = (int)($_POST['id'] ?? 0);
                     if ($id) {
                         try {
+                            $tStmt = $pdo->prepare("SELECT title FROM movies WHERE id = ? LIMIT 1");
+                            $tStmt->execute([$id]);
+                            $delTitle = $tStmt->fetchColumn();
+
                             $stmt = $pdo->prepare("DELETE FROM movies WHERE id = ?");
                             $stmt->execute([$id]);
-                            $msg = 'Đã xóa phim thành công!';
+                            CatalogSync::exportFromDb($pdo, $delTitle ? [(string)$delTitle] : []);
+                            $msg = 'Đã xóa phim thành công và cập nhật file đồng bộ!';
                         } catch (\PDOException $e) {
                             $msg = 'Không thể xóa phim: phim này đang có suất chiếu hoặc dữ liệu vé liên kết.';
                         }
                     }
+                } elseif ($action === 'sync_export') {
+                    CatalogSync::exportFromDb($pdo);
+                    $msg = 'Đã xuất toàn bộ phim & suất chiếu hiện tại ra database/catalog_sync.json! Hãy git push để các máy khác tự động đồng bộ.';
                 }
             }
         }
@@ -219,6 +230,7 @@ class AdminCinemaController
                             }
                         }
 
+                        CatalogSync::exportFromDb($pdo);
                         $msg = 'Đã thêm cụm rạp mới và tạo sơ đồ ghế tự động!';
                     }
                 } elseif ($action === 'delete') {
@@ -227,6 +239,7 @@ class AdminCinemaController
                         try {
                             $stmt = $pdo->prepare("DELETE FROM cinemas WHERE id = ?");
                             $stmt->execute([$id]);
+                            CatalogSync::exportFromDb($pdo);
                             $msg = 'Đã xóa cụm rạp!';
                         } catch (\PDOException $e) {
                             $msg = 'Không thể xóa cụm rạp: đang có suất chiếu hoặc dữ liệu vé liên kết.';
@@ -274,14 +287,27 @@ class AdminCinemaController
                              VALUES (?, ?, ?, ?, ?)"
                         );
                         $stmt->execute([$movieId, $screenId, $startsAt, $format, $basePrice]);
-                        $msg = 'Đã tạo suất chiếu mới thành công!';
+                        CatalogSync::exportFromDb($pdo);
+                        $msg = 'Đã tạo suất chiếu mới thành công và cập nhật file đồng bộ!';
                     }
                 } elseif ($action === 'delete') {
                     $id = (int)($_POST['id'] ?? 0);
                     if ($id) {
                         try {
+                            $sInfo = $pdo->prepare(
+                                "SELECT m.title AS movie_title, c.name AS cinema_name, sc.name AS screen_name, s.starts_at
+                                 FROM showtimes s
+                                 JOIN movies m ON m.id = s.movie_id
+                                 JOIN screens sc ON sc.id = s.screen_id
+                                 JOIN cinemas c ON c.id = sc.cinema_id
+                                 WHERE s.id = ? LIMIT 1"
+                            );
+                            $sInfo->execute([$id]);
+                            $delShow = $sInfo->fetch();
+
                             $stmt = $pdo->prepare("DELETE FROM showtimes WHERE id = ?");
                             $stmt->execute([$id]);
+                            CatalogSync::exportFromDb($pdo, [], $delShow ? [$delShow] : []);
                             $msg = 'Đã xóa suất chiếu!';
                         } catch (\PDOException $e) {
                             $msg = 'Không thể xóa suất chiếu: suất này đã có đơn đặt vé liên kết.';

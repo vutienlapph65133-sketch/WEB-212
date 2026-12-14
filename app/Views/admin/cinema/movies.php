@@ -22,11 +22,20 @@ $msg    = $msg ?? '';
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
       <h1 class="text-xl sm:text-2xl font-black text-gray-900">Quản lý Phim Chiếu (<?= count($movies) ?>)</h1>
-      <p class="text-xs text-gray-500 mt-0.5">Danh sách các bộ phim đang và sắp công chiếu lưu trực tiếp trong CSDL.</p>
+      <p class="text-xs text-gray-500 mt-0.5">Mọi thay đổi được lưu vào MySQL và tự xuất ra <code>database/catalog_sync.json</code> để đồng bộ qua Git.</p>
     </div>
-    <button type="button" onclick="openMovieModal('add')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-colors">
-      <i data-lucide="plus" class="w-4 h-4"></i> Thêm phim mới
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="post" action="/admin/cinema/movies" class="inline">
+        <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
+        <input type="hidden" name="action" value="sync_export">
+        <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 font-semibold text-xs shadow-sm transition-colors" title="Xuất lại toàn bộ phim và suất chiếu từ MySQL ra database/catalog_sync.json">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-blue-600"></i> Đồng bộ ra Git
+        </button>
+      </form>
+      <button type="button" onclick="openMovieModal('add')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-colors">
+        <i data-lucide="plus" class="w-4 h-4"></i> Thêm phim mới
+      </button>
+    </div>
   </div>
 
   <!-- Filter & Search -->

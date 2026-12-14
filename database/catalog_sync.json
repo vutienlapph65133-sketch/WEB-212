@@ -1,0 +1,1777 @@
+{
+    "version": 1,
+    "updated_at": "2026-12-14T08:01:07+00:00",
+    "genres": [
+        {
+            "id": 1,
+            "name": "Hành động"
+        },
+        {
+            "id": 2,
+            "name": "Khoa học viễn tưởng"
+        },
+        {
+            "id": 3,
+            "name": "Hài hước"
+        },
+        {
+            "id": 4,
+            "name": "Phiêu lưu"
+        },
+        {
+            "id": 5,
+            "name": "Tâm lý"
+        },
+        {
+            "id": 6,
+            "name": "Tình cảm"
+        },
+        {
+            "id": 7,
+            "name": "Tội phạm"
+        },
+        {
+            "id": 8,
+            "name": "Chính kịch"
+        }
+    ],
+    "cinemas": [
+        {
+            "id": 1,
+            "name": "MovieGo Quận 1",
+            "address": "271 Nguyễn Trãi, Quận 1",
+            "city": "TP.HCM",
+            "phone": null
+        },
+        {
+            "id": 2,
+            "name": "MovieGo Quận 7",
+            "address": "469 Nguyễn Hữu Thọ, Quận 7",
+            "city": "TP.HCM",
+            "phone": null
+        },
+        {
+            "id": 3,
+            "name": "MovieGo Hà Nội",
+            "address": "Vincom Center, 191 Bà Triệu",
+            "city": "Hà Nội",
+            "phone": null
+        },
+        {
+            "id": 4,
+            "name": "MovieGo Đà Nẵng",
+            "address": "Vincom Plaza, 910A Ngô Quyền",
+            "city": "Đà Nẵng",
+            "phone": null
+        }
+    ],
+    "screens": [
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 1"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 2"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 3"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 4"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 5"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 6"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 7"
+        },
+        {
+            "cinema_name": "MovieGo Quận 1",
+            "name": "Phòng 8"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 1"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 2"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 3"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 4"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 5"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 6"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 7"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 8"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 9"
+        },
+        {
+            "cinema_name": "MovieGo Quận 7",
+            "name": "Phòng 10"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 1"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 2"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 3"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 4"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 5"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 6"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 7"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 8"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 9"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 10"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 11"
+        },
+        {
+            "cinema_name": "MovieGo Hà Nội",
+            "name": "Phòng 12"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 1"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 2"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 3"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 4"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 5"
+        },
+        {
+            "cinema_name": "MovieGo Đà Nẵng",
+            "name": "Phòng 6"
+        }
+    ],
+    "movies": [
+        {
+            "id": 1,
+            "title": "Avengers: Doomsday",
+            "poster": "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDhRkZoNNsM4hXx.jpg",
+            "backdrop": "https://image.tmdb.org/t/p/original/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg",
+            "trailer_url": null,
+            "description": "Các siêu anh hùng Avengers tập hợp lần cuối cùng để đối đầu với mối đe dọa Doctor Doom.",
+            "duration": 165,
+            "rating": 8.5,
+            "age_rating": "T13",
+            "release_date": "2026-05-01",
+            "director": "Joe Russo, Anthony Russo",
+            "cast_list": "Robert Downey Jr., Chris Evans, Scarlett Johansson, Tom Holland",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Hành động",
+                "Khoa học viễn tưởng",
+                "Phiêu lưu"
+            ]
+        },
+        {
+            "id": 2,
+            "title": "Dune: Phần Ba",
+            "poster": "https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
+            "backdrop": "https://image.tmdb.org/t/p/original/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg",
+            "trailer_url": null,
+            "description": "Paul Atreides tiếp tục cuộc hành trình sử thi trên hành tinh cát Arrakis.",
+            "duration": 178,
+            "rating": 9,
+            "age_rating": "T16",
+            "release_date": null,
+            "director": null,
+            "cast_list": null,
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Khoa học viễn tưởng",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 3,
+            "title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "poster": "https://image.tmdb.org/t/p/w500/wXqWR7dHncNRbxoEGybEy7QTe9h.jpg",
+            "backdrop": "https://image.tmdb.org/t/p/original/nTPFkLUARmo1bYHfkfdNpRKgEOs.jpg",
+            "trailer_url": null,
+            "description": "Phần tiếp theo của loạt phim bom tấn Việt Nam với nhiều bí mật gia tộc hấp dẫn.",
+            "duration": 135,
+            "rating": 7.8,
+            "age_rating": "T13",
+            "release_date": null,
+            "director": null,
+            "cast_list": null,
+            "language": "Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Hành động",
+                "Hài hước"
+            ]
+        },
+        {
+            "id": 4,
+            "title": "Spider-Man: Brand New Day",
+            "poster": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+            "backdrop": "https://image.tmdb.org/t/p/original/9DeGfFIqjph5CBFVQrD6wv9S10v.jpg",
+            "trailer_url": null,
+            "description": "Peter Parker đối mặt với một thực tại mới nơi không ai nhớ anh là Spider-Man.",
+            "duration": 148,
+            "rating": 8.2,
+            "age_rating": "T13",
+            "release_date": null,
+            "director": null,
+            "cast_list": null,
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "coming_soon",
+            "genres": [
+                "Hành động",
+                "Phiêu lưu"
+            ]
+        },
+        {
+            "id": 5,
+            "title": "Mai - Phần 2",
+            "poster": "https://image.tmdb.org/t/p/w500/lqoMzCcZYEFK729d6qzt349fB4o.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": null,
+            "duration": 128,
+            "rating": 7.5,
+            "age_rating": "T16",
+            "release_date": null,
+            "director": null,
+            "cast_list": null,
+            "language": "Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Tâm lý",
+                "Tình cảm"
+            ]
+        },
+        {
+            "id": 6,
+            "title": "The Batman: Part II",
+            "poster": "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": null,
+            "duration": 170,
+            "rating": 8.8,
+            "age_rating": "T16",
+            "release_date": null,
+            "director": null,
+            "cast_list": null,
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "coming_soon",
+            "genres": [
+                "Hành động",
+                "Tội phạm"
+            ]
+        },
+        {
+            "id": 7,
+            "title": "Interstellar: Hố Đen Tử Thần",
+            "poster": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Một nhóm nhà thám hiểm du hành qua hố đen vũ trụ nhằm tìm kiếm hành tinh mới cứu lấy nhân loại.",
+            "duration": 169,
+            "rating": 8.9,
+            "age_rating": "T13",
+            "release_date": "2014-11-07",
+            "director": "Christopher Nolan",
+            "cast_list": "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Khoa học viễn tưởng",
+                "Phiêu lưu",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 8,
+            "title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "poster": "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Dom Cobb là bậc thầy xâm nhập tiềm thức qua giấc mơ để đánh cắp hoặc gieo rắc những ý tưởng tối mật.",
+            "duration": 148,
+            "rating": 8.8,
+            "age_rating": "T16",
+            "release_date": "2010-07-16",
+            "director": "Christopher Nolan",
+            "cast_list": "Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Hành động",
+                "Khoa học viễn tưởng",
+                "Phiêu lưu"
+            ]
+        },
+        {
+            "id": 9,
+            "title": "Oppenheimer",
+            "poster": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Câu chuyện về nhà vật lý lý thuyết J. Robert Oppenheimer và vai trò của ông trong dự án chế tạo bom nguyên tử.",
+            "duration": 180,
+            "rating": 8.6,
+            "age_rating": "T18",
+            "release_date": "2023-07-21",
+            "director": "Christopher Nolan",
+            "cast_list": "Cillian Murphy, Emily Blunt, Robert Downey Jr.",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Tâm lý",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 10,
+            "title": "Ký Sinh Trùng (Parasite)",
+            "poster": "https://image.tmdb.org/t/p/w500/vNVFt6dtcqnI7hqa6LFBUibuFiw.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Gia đình nghèo nhà họ Kim từng bước thâm nhập vào cuộc sống xa hoa của gia đình thượng lưu Park kéo theo chuỗi bi kịch bất ngờ.",
+            "duration": 132,
+            "rating": 8.7,
+            "age_rating": "T18",
+            "release_date": "2019-06-21",
+            "director": "Bong Joon-ho",
+            "cast_list": "Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong",
+            "language": "Tiếng Hàn - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Hài hước",
+                "Tâm lý",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 11,
+            "title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "poster": "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Cô bé Chihiro lạc vào thế giới thần linh kỳ bí và phải tìm cách giải cứu cha mẹ mình khỏi lời nguyền.",
+            "duration": 125,
+            "rating": 9.1,
+            "age_rating": "P",
+            "release_date": "2001-07-20",
+            "director": "Hayao Miyazaki",
+            "cast_list": "Rumi Hiiragi, Miyu Irino, Mari Natsuki",
+            "language": "Tiếng Nhật - Phụ đề / Lồng tiếng",
+            "status": "now_showing",
+            "genres": [
+                "Phiêu lưu"
+            ]
+        },
+        {
+            "id": 12,
+            "title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "poster": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Batman bước vào cuộc đối đầu sinh tử với tên tội phạm thiên tài hỗn loạn Joker tại thành phố Gotham.",
+            "duration": 152,
+            "rating": 9.2,
+            "age_rating": "T16",
+            "release_date": "2008-07-18",
+            "director": "Christopher Nolan",
+            "cast_list": "Christian Bale, Heath Ledger, Aaron Eckhart",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "now_showing",
+            "genres": [
+                "Hành động",
+                "Tội phạm",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 13,
+            "title": "Avatar: Hành Tinh Pandora",
+            "poster": "https://image.tmdb.org/t/p/w500/6EiRUJpuoeQPghrs3YNktfnqOVh.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Cựu thủy quân lục chiến Jake Sully khám phá thế giới Pandora kỳ vĩ và đứng lên bảo vệ tộc người Na'vi.",
+            "duration": 162,
+            "rating": 8.4,
+            "age_rating": "T13",
+            "release_date": "2026-12-18",
+            "director": "James Cameron",
+            "cast_list": "Sam Worthington, Zoe Saldaña, Sigourney Weaver",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "coming_soon",
+            "genres": [
+                "Hành động",
+                "Khoa học viễn tưởng",
+                "Phiêu lưu"
+            ]
+        },
+        {
+            "id": 14,
+            "title": "Titanic (Bản Phục Chế 4K)",
+            "poster": "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Chuyện tình bất tử giữa Jack và Rose trên chuyến hải trình định mệnh của con tàu huyền thoại Titanic.",
+            "duration": 194,
+            "rating": 8.7,
+            "age_rating": "T13",
+            "release_date": "2027-02-14",
+            "director": "James Cameron",
+            "cast_list": "Leonardo DiCaprio, Kate Winslet, Billy Zane",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "coming_soon",
+            "genres": [
+                "Tình cảm",
+                "Chính kịch"
+            ]
+        },
+        {
+            "id": 15,
+            "title": "Chiến Binh Báo Đen",
+            "poster": "https://image.tmdb.org/t/p/w500/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",
+            "backdrop": null,
+            "trailer_url": null,
+            "description": "Vua T'Challa trở về vương quốc Wakanda bí ẩn để bảo vệ ngai vàng và công nghệ Vibranium trước các thế lực thù địch.",
+            "duration": 135,
+            "rating": 8.1,
+            "age_rating": "T13",
+            "release_date": "2027-01-15",
+            "director": "Ryan Coogler",
+            "cast_list": "Chadwick Boseman, Michael B. Jordan, Lupita Nyong'o",
+            "language": "Tiếng Anh - Phụ đề Tiếng Việt",
+            "status": "coming_soon",
+            "genres": [
+                "Hành động",
+                "Khoa học viễn tưởng",
+                "Phiêu lưu"
+            ]
+        }
+    ],
+    "showtimes": [
+        {
+            "id": 1,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-11-20 10:00:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 2,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-11-20 13:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 3,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-11-20 16:00:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 4,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-11-20 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 5,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-11-20 10:00:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 6,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-11-20 14:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 7,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-11-20 19:00:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 8,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-11-30 15:00:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 9,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-11-30 19:30:00",
+            "format": "2D",
+            "base_price": 85000
+        },
+        {
+            "id": 10,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-11-30 17:15:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 11,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-11-30 20:00:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 12,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-11-30 18:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 13,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-11-30 20:15:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 14,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-11-30 16:45:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 15,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-11-30 21:00:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 16,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-11-30 11:00:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 17,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-11-30 14:00:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 18,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-11-30 20:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 19,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-11-30 18:00:00",
+            "format": "2D",
+            "base_price": 85000
+        },
+        {
+            "id": 20,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 21,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 22,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 23,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 24,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 21:45:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 25,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 26,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 27,
+            "movie_title": "Avengers: Doomsday",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 28,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 29,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 30,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 31,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 32,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 33,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 34,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 35,
+            "movie_title": "Dune: Phần Ba",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 36,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 12:45:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 37,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 38,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 39,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 40,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 41,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 42,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 43,
+            "movie_title": "Lật Mặt 9: Bí Mật Gia Tộc",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 44,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 45,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 46,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 47,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 48,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 49,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 50,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 51,
+            "movie_title": "Spider-Man: Brand New Day",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 52,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 53,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 54,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 17:45:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 55,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 56,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 57,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 58,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 59,
+            "movie_title": "Mai - Phần 2",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 60,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 61,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 62,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 63,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 64,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 65,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 66,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 67,
+            "movie_title": "The Batman: Part II",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 68,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 69,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 70,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 71,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 72,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 73,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 74,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 75,
+            "movie_title": "Interstellar: Hố Đen Tử Thần",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 76,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 77,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 78,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 79,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 80,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 81,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 8",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 82,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 83,
+            "movie_title": "Inception: Kẻ Đánh Cắp Giấc Mơ",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 84,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 85,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 86,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 9",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 87,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 9",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 88,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 9",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 89,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 9",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 90,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 91,
+            "movie_title": "Oppenheimer",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 92,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 93,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 94,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 10",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 95,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 10",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 96,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 10",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 97,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 10",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 98,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 99,
+            "movie_title": "Ký Sinh Trùng (Parasite)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 100,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 101,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 102,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 103,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 104,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 11",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 105,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 11",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 106,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 107,
+            "movie_title": "Vùng Đất Linh Hồn (Spirited Away)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 108,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 109,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 110,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 111,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 112,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 12",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 113,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 12",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 114,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 115,
+            "movie_title": "Kỵ Sĩ Bóng Đêm (The Dark Knight)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 116,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 117,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 118,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 119,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 120,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 121,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 122,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 123,
+            "movie_title": "Avatar: Hành Tinh Pandora",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 1",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 124,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 125,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 6",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 126,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 127,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 4",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 128,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 129,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 130,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 131,
+            "movie_title": "Titanic (Bản Phục Chế 4K)",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 2",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "2D",
+            "base_price": 70000
+        },
+        {
+            "id": 132,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-01 14:30:00",
+            "format": "3D",
+            "base_price": 95000
+        },
+        {
+            "id": 133,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Quận 1",
+            "screen_name": "Phòng 7",
+            "starts_at": "2026-12-02 15:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 134,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 75000
+        },
+        {
+            "id": 135,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Quận 7",
+            "screen_name": "Phòng 5",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 136,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 09:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        },
+        {
+            "id": 137,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Hà Nội",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 10:30:00",
+            "format": "2D",
+            "base_price": 80000
+        },
+        {
+            "id": 138,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-01 19:30:00",
+            "format": "2D",
+            "base_price": 65000
+        },
+        {
+            "id": 139,
+            "movie_title": "Chiến Binh Báo Đen",
+            "cinema_name": "MovieGo Đà Nẵng",
+            "screen_name": "Phòng 3",
+            "starts_at": "2026-12-02 20:30:00",
+            "format": "IMAX",
+            "base_price": 120000
+        }
+    ],
+    "deleted_movies": [],
+    "deleted_showtimes": []
+}
