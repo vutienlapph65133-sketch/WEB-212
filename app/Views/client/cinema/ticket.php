@@ -12,9 +12,23 @@ $code          = $code ?? '';
 $phone         = $phone ?? '';
 $searchResults = $searchResults ?? [];
 $searched      = $searched ?? false;
+$cancelNotice  = $cancelNotice ?? '';
+$cancelError   = $cancelError ?? '';
 ?>
 
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+  <?php if (!empty($cancelNotice)): ?>
+    <div class="mb-6 p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span><?= htmlspecialchars($cancelNotice) ?></span>
+    </div>
+  <?php endif; ?>
+  <?php if (!empty($cancelError)): ?>
+    <div class="mb-6 p-4 rounded-2xl bg-red-950/60 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
+      <i data-lucide="alert-circle" class="w-4 h-4 text-red-400 shrink-0"></i>
+      <span><?= htmlspecialchars($cancelError) ?></span>
+    </div>
+  <?php endif; ?>
   <!-- ─── Hộp Tra cứu vé ─── -->
   <div class="bg-gray-900/90 border border-gray-800 rounded-3xl p-6 mb-8 shadow-xl">
     <h2 class="text-base font-bold text-white mb-2 flex items-center gap-2">
@@ -60,10 +74,16 @@ $searched      = $searched ?? false;
   <?php if ($order): ?>
     <!-- ─── Banner chúc mừng nếu là vừa đặt xong hoặc đã tìm thấy ─── -->
     <div class="text-center mb-8">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mb-3 animate-bounce">
-        <i data-lucide="check-circle" class="w-8 h-8"></i>
-      </div>
-      <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold mb-2">
+      <?php if ($order['status'] === 'cancelled'): ?>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 mb-3">
+          <i data-lucide="x-circle" class="w-8 h-8"></i>
+        </div>
+      <?php else: ?>
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mb-3 animate-bounce">
+          <i data-lucide="check-circle" class="w-8 h-8"></i>
+        </div>
+      <?php endif; ?>
+      <span class="inline-block px-3 py-1 rounded-full border text-xs font-bold mb-2 <?= $order['status'] === 'cancelled' ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-amber-500/10 border-amber-500/20 text-amber-400' ?>">
         <?= $order['status'] === 'completed' ? 'Vé hợp lệ • Sẵn sàng check-in' : ($order['status'] === 'cancelled' ? 'Vé đã bị hủy' : 'Đang xử lý thanh toán') ?>
       </span>
       <h1 class="text-2xl sm:text-3xl font-black text-white">Vé Xem Phim Điện Tử</h1>
@@ -152,24 +172,33 @@ $searched      = $searched ?? false;
           <p class="text-gray-500 text-[10px]">Vui lòng có mặt tại rạp trước giờ chiếu 15 phút.</p>
         </div>
 
-        <!-- Dynamic SVG QR Code with Order Code -->
+        <!-- Real QR Code generated from Order Code (with offline SVG fallback) -->
         <div class="flex flex-col items-center bg-white p-3 rounded-2xl shadow-xl">
-          <svg class="w-24 h-24" viewBox="0 0 100 100" fill="black">
-            <!-- QR pattern -->
-            <rect x="5" y="5" width="30" height="30" fill="none" stroke="black" stroke-width="6"/>
-            <rect x="15" y="15" width="10" height="10"/>
-            <rect x="65" y="5" width="30" height="30" fill="none" stroke="black" stroke-width="6"/>
-            <rect x="75" y="15" width="10" height="10"/>
-            <rect x="5" y="65" width="30" height="30" fill="none" stroke="black" stroke-width="6"/>
-            <rect x="15" y="75" width="10" height="10"/>
-            <!-- Center dots -->
-            <rect x="42" y="10" width="8" height="8"/><rect x="52" y="20" width="8" height="8"/>
-            <rect x="42" y="32" width="8" height="8"/><rect x="10" y="45" width="8" height="8"/>
-            <rect x="25" y="45" width="8" height="8"/><rect x="42" y="52" width="8" height="8"/>
-            <rect x="62" y="45" width="8" height="8"/><rect x="80" y="52" width="8" height="8"/>
-            <rect x="42" y="75" width="8" height="8"/><rect x="62" y="70" width="8" height="8"/>
-            <rect x="75" y="80" width="8" height="8"/>
-          </svg>
+          <div id="ticket-qr-box" data-code="<?= htmlspecialchars($order['code']) ?>" class="w-24 h-24 flex items-center justify-center">
+            <?php
+              $qrHash = sha1((string)$order['code']);
+              echo '<svg class="w-24 h-24" viewBox="0 0 21 21" fill="black" shape-rendering="crispEdges">';
+              // Finder patterns (3 corners)
+              foreach ([[0,0],[14,0],[0,14]] as [$fx,$fy]) {
+                echo "<rect x='{$fx}' y='{$fy}' width='7' height='7' fill='black'/>";
+                echo "<rect x='".($fx+1)."' y='".($fy+1)."' width='5' height='5' fill='white'/>";
+                echo "<rect x='".($fx+2)."' y='".($fy+2)."' width='3' height='3' fill='black'/>";
+              }
+              $idx = 0;
+              for ($y = 0; $y < 21; $y++) {
+                for ($x = 0; $x < 21; $x++) {
+                  $inFinder = ($x < 8 && $y < 8) || ($x >= 13 && $y < 8) || ($x < 8 && $y >= 13);
+                  if ($inFinder) continue;
+                  $bit = (hexdec($qrHash[$idx % 40]) + $x * 3 + $y * 5) % 2;
+                  $idx++;
+                  if ($bit === 1) {
+                    echo "<rect x='{$x}' y='{$y}' width='1' height='1'/>";
+                  }
+                }
+              }
+              echo '</svg>';
+            ?>
+          </div>
           <span class="text-[10px] font-mono text-gray-800 font-bold mt-1"><?= htmlspecialchars($order['code']) ?></span>
         </div>
       </div>
@@ -180,10 +209,40 @@ $searched      = $searched ?? false;
       <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-medium text-xs border border-gray-700 flex items-center gap-2">
         <i data-lucide="printer" class="w-4 h-4 text-amber-400"></i> In / Lưu vé PDF
       </button>
+      <?php if ($order['status'] !== 'cancelled' && strtotime($order['starts_at']) > time() + 7200): ?>
+        <form method="post" action="/cinema/ticket" class="inline" onsubmit="return confirm('Bạn chắc chắn muốn hủy vé <?= htmlspecialchars(addslashes($order['code'])) ?>? Ghế sẽ được mở lại và điểm thưởng đã dùng (nếu có) sẽ hoàn về tài khoản.')">
+          <input type="hidden" name="csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
+          <input type="hidden" name="action" value="cancel_order">
+          <input type="hidden" name="order_code" value="<?= htmlspecialchars($order['code']) ?>">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-600 text-red-300 hover:text-white font-semibold text-xs border border-red-500/40 flex items-center gap-2 transition-colors">
+            <i data-lucide="x-circle" class="w-4 h-4"></i> Hủy vé &amp; hoàn điểm
+          </button>
+        </form>
+      <?php endif; ?>
       <a href="/cinema" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20">
         <i data-lucide="home" class="w-4 h-4"></i> Về trang chủ
       </a>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+      (function renderTicketQR() {
+        const box = document.getElementById('ticket-qr-box');
+        if (!box || typeof qrcode !== 'function') return;
+        const code = box.dataset.code || '';
+        if (!code) return;
+        const qr = qrcode(0, 'M');
+        qr.addData('MOVIEGO|' + code);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0 });
+        const svg = box.querySelector('svg');
+        if (svg) {
+          svg.setAttribute('class', 'w-24 h-24');
+          svg.removeAttribute('width');
+          svg.removeAttribute('height');
+        }
+      })();
+    </script>
 
   <?php elseif ($searched): ?>
     <div class="text-center py-16 bg-gray-900/40 rounded-3xl border border-gray-800">

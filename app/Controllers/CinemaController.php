@@ -28,7 +28,7 @@ class CinemaController
                 LEFT JOIN genres g ON g.id = mg.genre_id";
 
         $params = [];
-        $where = [];
+        $where = ["m.status != 'stopped'"];
 
         if ($search !== '') {
             $where[] = "(m.title LIKE ? OR m.description LIKE ?)";
@@ -119,6 +119,7 @@ class CinemaController
             'status'      => $row['status'],
             'ageRating'   => $row['age_rating'] ?: 'P',
             'language'    => $row['language'] ?: 'Tiếng Việt - Phụ đề',
+            'trailerUrl'  => $row['trailer_url'] ?: '',
         ];
 
         $cinemas = $pdo->query("SELECT * FROM cinemas ORDER BY id ASC")->fetchAll();
@@ -129,21 +130,24 @@ class CinemaController
              JOIN screens sc ON sc.id = s.screen_id
              JOIN cinemas c ON c.id = sc.cinema_id
              WHERE s.movie_id = ?
-             ORDER BY s.starts_at ASC"
+             ORDER BY (s.starts_at >= NOW()) DESC, s.starts_at ASC"
         );
         $showStmt->execute([$movieId]);
         $rawShows = $showStmt->fetchAll();
 
         $showtimes = [];
         foreach ($rawShows as $s) {
+            $ts = strtotime($s['starts_at']);
             $showtimes[] = [
                 'id'       => (int)$s['id'],
                 'cinemaId' => (int)$s['cinema_id'],
                 'screen'   => $s['screen_name'],
-                'time'     => date('H:i', strtotime($s['starts_at'])),
-                'date'     => date('d/m/Y', strtotime($s['starts_at'])),
+                'time'     => date('H:i', $ts),
+                'date'     => date('d/m/Y', $ts),
+                'rawDate'  => date('Y-m-d', $ts),
                 'format'   => $s['format'],
                 'price'    => (int)$s['base_price'],
+                'isPast'   => $ts < time(),
             ];
         }
 
@@ -619,6 +623,61 @@ class CinemaController
 
         $user = currentUser();
         $privacyNotice = '';
+        $cancelNotice  = '';
+        $cancelError   = '';
+
+        // Khách hàng tự hủy vé (chỉ cho phép trước giờ chiếu ít nhất 2 giờ)
+        if ($user && isPost() && ($_POST['action'] ?? '') === 'cancel_order') {
+            $cancelCode = trim($_POST['order_code'] ?? '');
+            $code = $cancelCode !== '' ? $cancelCode : $code;
+            if (!csrf_check()) {
+                $cancelError = 'Phiên làm việc đã hết hạn, vui lòng thử lại.';
+            } elseif ($cancelCode !== '') {
+                $pdo->beginTransaction();
+                try {
+                    $stOrd = $pdo->prepare(
+                        "SELECT o.id, o.code, o.user_id, o.customer_phone, o.status, s.starts_at
+                         FROM orders o
+                         JOIN showtimes s ON s.id = o.showtime_id
+                         WHERE o.code = ? LIMIT 1 FOR UPDATE"
+                    );
+                    $stOrd->execute([$cancelCode]);
+                    $targetOrd = $stOrd->fetch();
+
+                    $ownsOrder = $targetOrd && (
+                        isAdmin()
+                        || (!empty($targetOrd['user_id']) && (int)$targetOrd['user_id'] === (int)$user['id'])
+                        || (empty($targetOrd['user_id']) && !empty($user['phone']) && $user['phone'] === ($targetOrd['customer_phone'] ?? ''))
+                    );
+
+                    if (!$ownsOrder) {
+                        $pdo->rollBack();
+                        $cancelError = 'Bạn không có quyền hủy vé này.';
+                    } elseif ($targetOrd['status'] === 'cancelled') {
+                        $pdo->rollBack();
+                        $cancelError = 'Vé này đã được hủy trước đó.';
+                    } elseif (strtotime($targetOrd['starts_at']) <= time() + 7200) {
+                        $pdo->rollBack();
+                        $cancelError = 'Chỉ hỗ trợ tự hủy vé trước giờ chiếu ít nhất 2 giờ. Vui lòng liên hệ quầy/hotline 1900 6017.';
+                    } else {
+                        $oldStatus = $targetOrd['status'];
+                        $pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?")->execute([$targetOrd['id']]);
+                        $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$targetOrd['id']]);
+                        if ($oldStatus === 'completed') {
+                            Loyalty::refundOrder($pdo, (int)$targetOrd['id']);
+                        }
+                        $pdo->commit();
+                        $cancelNotice = 'Đã hủy vé thành công! Ghế đã được mở lại và điểm thưởng (nếu có) đã được hoàn trả.';
+                        $user = currentUser(true);
+                    }
+                } catch (\Throwable $e) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    $cancelError = 'Không thể hủy vé lúc này: ' . $e->getMessage();
+                }
+            }
+        }
 
         if (!$user && ($phone !== '' || $code !== '')) {
             $searched = true;
@@ -722,7 +781,9 @@ class CinemaController
             'phone',
             'searchResults',
             'searched',
-            'privacyNotice'
+            'privacyNotice',
+            'cancelNotice',
+            'cancelError'
         ));
     }
 
