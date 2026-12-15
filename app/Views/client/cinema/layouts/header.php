@@ -80,66 +80,66 @@ $__mobileNavClass = function (string $key) use ($__activeNav): string {
 
   <!-- Navbar Sticky Glassmorphism -->
   <header class="sticky top-0 z-50 bg-gray-950/90 backdrop-blur-md border-b border-gray-800">
-    <div class="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-16">
       <!-- Logo -->
-      <a href="/cinema" class="flex items-center gap-2.5 text-xl font-extrabold tracking-wide">
-        <i data-lucide="film" class="w-7 h-7 text-amber-400"></i>
+      <a href="/cinema" class="flex items-center gap-2 text-lg lg:text-xl font-extrabold tracking-wide shrink-0 whitespace-nowrap">
+        <i data-lucide="film" class="w-6 h-6 lg:w-7 lg:h-7 text-amber-400"></i>
         <span class="bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 bg-clip-text text-transparent">
           MovieGo
         </span>
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium whitespace-nowrap">
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium whitespace-nowrap">
         <a href="/cinema" data-nav="home" class="<?= $__navClass('home') ?>">Trang chủ</a>
         <a href="/cinema#now-showing" data-nav="now-showing" class="<?= $__navClass('now-showing') ?>">Phim đang chiếu</a>
         <a href="/cinema#coming-soon" data-nav="coming-soon" class="<?= $__navClass('coming-soon') ?>">Phim sắp chiếu</a>
         <a href="/cinema/promotions" data-nav="promotions" class="<?= $__navClass('promotions') ?>">Khuyến mãi</a>
         <a href="/cinema/ticket" data-nav="ticket" class="<?= $__navClass('ticket') ?>">Tra cứu vé</a>
-        <a href="/cinema/support" data-nav="support" class="<?= $__navClass('support') ?>">Hỗ trợ khách hàng</a>
+        <a href="/cinema/support" data-nav="support" class="<?= $__navClass('support') ?>">Hỗ trợ</a>
         <?php if ($__u): ?>
           <a href="/cinema/points" data-nav="points" class="<?= $__navClass('points') ?>">Điểm thưởng</a>
         <?php endif; ?>
       </nav>
 
       <!-- Right actions -->
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
         <!-- Chuyển sang Admin (chỉ hiện cho admin) -->
         <?php if (function_exists('isAdmin') && isAdmin()): ?>
-        <a href="/admin/cinema" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-700 hover:border-amber-500/50 text-xs font-medium text-gray-300 hover:text-amber-400 transition-all shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <a href="/admin/cinema" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-900 border border-gray-700 hover:border-amber-500/50 text-xs font-medium text-gray-300 hover:text-amber-400 transition-all shadow-sm whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
           <span>Trang Quản Trị</span>
         </a>
         <?php endif; ?>
 
         <!-- Tài khoản: đăng nhập / đăng ký hoặc tên + điểm thưởng + đăng xuất -->
         <?php if ($__u): ?>
-          <a href="/cinema/points" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-amber-400 text-xs font-bold transition-colors" title="Xem điểm thưởng & lịch sử giao dịch (1 điểm = 1.000₫)">
+          <a href="/cinema/points" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 hover:border-amber-400 text-amber-400 text-xs font-bold transition-colors whitespace-nowrap" title="Xem điểm thưởng & lịch sử giao dịch (1 điểm = 1.000₫)">
             <span>⭐</span>
             <span><?= number_format((int)($__u['points_balance'] ?? 0), 0, ',', '.') ?> điểm</span>
           </a>
-          <a href="/cinema/profile" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-colors <?= $__activeNav === 'profile' ? 'bg-amber-500/15 border-amber-500/50 text-amber-400' : 'border-gray-800 bg-gray-900/70 text-gray-200 hover:border-amber-500/40 hover:text-amber-400' ?>" title="Hồ sơ cá nhân (<?= $h($__u['email']) ?>)">
-            <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span class="text-xs font-semibold max-w-[120px] truncate"><?= $h($__u['full_name']) ?></span>
+          <a href="/cinema/profile" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-colors whitespace-nowrap <?= $__activeNav === 'profile' ? 'bg-amber-500/15 border-amber-500/50 text-amber-400' : 'border-gray-800 bg-gray-900/70 text-gray-200 hover:border-amber-500/40 hover:text-amber-400' ?>" title="Hồ sơ cá nhân (<?= $h($__u['email']) ?>)">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+            <span class="text-xs font-semibold max-w-[110px] truncate"><?= $h($__u['full_name']) ?></span>
           </a>
           <form method="post" action="/logout" class="inline">
             <input type="hidden" name="csrf" value="<?= $h(function_exists('csrf_token') ? csrf_token() : '') ?>">
-            <button type="submit" class="px-3 py-1.5 rounded-xl border border-gray-700 hover:border-amber-500/50 text-xs font-medium text-gray-300 hover:text-amber-400 transition-colors">Đăng xuất</button>
+            <button type="submit" class="px-2.5 py-1.5 rounded-xl border border-gray-700 hover:border-amber-500/50 text-xs font-medium text-gray-300 hover:text-amber-400 transition-colors whitespace-nowrap">Đăng xuất</button>
           </form>
         <?php else: ?>
-          <a href="/login" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-amber-400 transition-colors">Đăng nhập</a>
-          <a href="/register" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold transition-colors">Đăng ký</a>
+          <a href="/login" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-amber-400 transition-colors whitespace-nowrap">Đăng nhập</a>
+          <a href="/register" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold transition-colors whitespace-nowrap">Đăng ký</a>
         <?php endif; ?>
 
         <!-- Mobile hamburger -->
-        <button type="button" id="mobile-menu-btn" aria-label="Menu" class="md:hidden p-2 rounded-lg hover:bg-gray-800 text-gray-300">
+        <button type="button" id="mobile-menu-btn" aria-label="Menu" class="lg:hidden p-2 rounded-lg hover:bg-gray-800 text-gray-300">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
     </div>
 
     <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800 bg-gray-950/95 backdrop-blur px-4 py-4 space-y-2">
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-gray-800 bg-gray-950/95 backdrop-blur px-4 py-4 space-y-2">
       <a href="/cinema" data-mobile-nav="home" class="<?= $__mobileNavClass('home') ?>">Trang chủ</a>
       <a href="/cinema#now-showing" data-mobile-nav="now-showing" class="<?= $__mobileNavClass('now-showing') ?>">Phim đang chiếu</a>
       <a href="/cinema#coming-soon" data-mobile-nav="coming-soon" class="<?= $__mobileNavClass('coming-soon') ?>">Phim sắp chiếu</a>
