@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thuyết Trình Dự Án MovieGo - WEB212</title>
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --bg-card: #0f172a;
+      --bg-card-2: #111c33;
+      --border: #1e293b;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #030712;
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      height: 52px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #030712;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #334155; border-color: var(--amber); color: var(--amber-light); }
+    .btn-primary {
+      background: var(--amber);
+      color: #030712;
+      border-color: var(--amber);
+      font-weight: 800;
+    }
+    .btn-primary:hover { background: var(--amber-light); color: #030712; }
+
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber-light);
+      min-width: 66px;
+      text-align: center;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px;
+      position: relative;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.10), transparent 38%),
+        #030712;
+      overflow: hidden;
+    }
+
+    .deck {
+      width: 100%;
+      max-width: 1220px;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 104px);
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #0b1120 0%, #060913 100%);
+      border: 1px solid #1e293b;
+      border-radius: 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      padding: 36px 46px 32px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--amber-light);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .slide-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 6px;
+      line-height: 1.2;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      flex-shrink: 0;
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-1-2 { display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 18px; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .card-amber {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.9));
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card ul li::before {
+      content: "▸ ";
+      color: var(--amber-light);
+      font-weight: 900;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--amber-light);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--amber-light);
+      font-weight: 700;
+      border-bottom: 1px solid #334155;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-green { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-blue  { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .pill-rose  { background: rgba(251, 113, 133, 0.16); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: rgba(30, 41, 59, 0.9);
+      color: #fbbf24;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+    }
+
+    /* Flow Diagram */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .flow-step {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px 12px;
+      position: relative;
+    }
+    .flow-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #030712;
+      font-weight: 900;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .flow-step h4 { font-size: 13px; color: #fff; margin-bottom: 4px; }
+    .flow-step p { font-size: 11.5px; color: #94a3b8; line-height: 1.4; }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--amber);
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    /* Cover Slide */
+    .cover-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      gap: 20px;
+      position: relative;
+    }
+    .cover-title {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.12;
+      background: linear-gradient(90deg, #ffffff 0%, #fbbf24 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .cover-sub {
+      font-size: 18px;
+      color: #cbd5e1;
+      max-width: 780px;
+      line-height: 1.5;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #0f172a;
+      z-index: 40;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.25s ease;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 420px;
+      max-width: calc(100vw - 40px);
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid var(--amber);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      z-index: 50;
+      display: none;
+    }
+    .notes-panel.open { display: block; }
+    .notes-panel h4 { font-size: 12px; color: var(--amber-light); text-transform: uppercase; margin-bottom: 6px; }
+    .notes-panel p { font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+
+    /* Grid Overview Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.92);
+      z-index: 60;
+      display: none;
+      padding: 28px;
+      overflow-y: auto;
+    }
+    .overview-modal.open { display: block; }
+    .overview-grid {
+      max-width: 1120px;
+      margin: 20px auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .overview-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--amber);
+      background: #172036;
+    }
+
+    /* Demo links */
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .demo-link:hover { background: var(--amber); color: #030712; }
+
+    /* Screenshot reminder box */
+    .evidence-box {
+      border: 1.5px dashed rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    /* Print / Export PDF */
+    @media print {
+      body { background: #030712; height: auto; overflow: visible; }
+      .topbar, .progress-track, .notes-panel, .overview-modal { display: none !important; }
+      .stage { display: block; padding: 0; background: none; }
+      .deck { max-width: none; aspect-ratio: auto; max-height: none; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 100%;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh điều khiển trên cùng -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">MOVIEGO</span>
+      <span>Slide Thuyết Trình Dự Án — WEB212</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="toggleOverview()" title="Phím G">Danh sách Slide (G)</button>
+      <button class="btn" onclick="toggleNotes()" title="Phím N">Ghi chú nói (N)</button>
+      <button class="btn" onclick="window.print()" title="Xuất PDF">In / Xuất PDF</button>
+      <button class="btn" onclick="toggleFullscreen()" title="Phím F">Toàn màn hình (F)</button>
+      <button class="btn" onclick="prevSlide()">← Trước</button>
+      <span class="slide-counter" id="counter">1 / 8</span>
+      <button class="btn btn-primary" onclick="nextSlide()">Tiếp →</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="deck">
+
+      <!-- SLIDE 1: BÌA -->
+      <section class="slide active" data-title="Trang Bìa - Dự Án MovieGo"
+        data-note="Chào thầy và các bạn. Hôm nay nhóm mình xin thuyết trình về dự án WEB212: Hệ thống Đặt Vé Xem Phim Trực Tuyến MovieGo. Bài trình bày gồm 7 phần từ tổng quan, khảo sát, công nghệ, luồng chức năng, quản lý dự án trên GitHub/Excel, khó khăn - giải pháp và phần Demo trực tiếp.">
+        <div class="cover-wrap">
+          <div>
+            <span class="section-tag">ĐỒ ÁN MÔN HỌC WEB212 • BÁO CÁO DỰ ÁN</span>
+          </div>
+          <h1 class="cover-title">MovieGo — Hệ Thống<br>Đặt Vé Xem Phim Trực Tuyến</h1>
+          <p class="cover-sub">
+            Nền tảng web cho phép khách hàng xem lịch chiếu theo cụm rạp, chọn ghế trực quan theo thời gian thực,
+            áp dụng mã giảm giá &amp; tích điểm thành viên (Loyalty), kèm trang quản trị đầy đủ cho rạp chiếu phim.
+          </p>
+
+          <div class="grid-4" style="margin-top: 8px;">
+            <div class="stat-box">
+              <div class="stat-num">15</div>
+              <div class="stat-label">Bảng CSDL MySQL</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">15 / 139</div>
+              <div class="stat-label">Phim / Suất chiếu mẫu</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">4 Cụm rạp</div>
+              <div class="stat-label">36 Phòng • 3.456 Ghế</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">38 Commits</div>
+              <div class="stat-label">18 Pull Requests (GitHub)</div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding: 14px 20px;">
+            <div>
+              <span style="font-size:12px; color:#94a3b8;">Thành viên thực hiện (Git Contributors):</span>
+              <div style="font-size:14px; font-weight:700; color:#fff; margin-top:3px;">
+                Vũ Tiến Lập • Đạt • Thành Công • benkailst1
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="pill pill-amber">Phím tắt: ← → chuyển slide • N bật lời dẫn</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>MovieGo Cinema Booking System • WEB212</span>
+          <span>Slide 1 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 1. TỔNG QUAN DỰ ÁN -->
+      <section class="slide" data-title="1. Tổng quan dự án"
+        data-note="Phần 1: Tổng quan dự án. Nhu cầu đặt vé online rất phổ biến vì khách không muốn xếp hàng và muốn chủ động chọn ghế đẹp. Mục tiêu của MovieGo là xây dựng web đặt vé hoàn chỉnh với 2 phân hệ: Client Dark Mode cho khách và Admin Light Mode cho quản lý rạp, chạy trên CSDL MySQL thật.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">1. Tổng quan dự án</span>
+            <h2 class="slide-title">Mục tiêu, Phạm vi &amp; Đối tượng sử dụng</h2>
+          </div>
+          <span class="pill pill-amber">Client Dark Mode + Admin Light Mode</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card-amber">
+              <h3>🎯 Lý do chọn đề tài &amp; Mục tiêu</h3>
+              <ul>
+                <li>Giải quyết tình trạng mua vé trực tiếp phải xếp hàng, khó nắm rõ ghế còn trống theo từng suất chiếu.</li>
+                <li>Xây dựng quy trình đặt vé khép kín: <strong>Tìm phim → Chọn rạp &amp; suất → Chọn ghế &amp; Combo → Thanh toán → Vé QR</strong>.</li>
+                <li>Tích hợp hệ thống <strong>Voucher giảm giá</strong> &amp; <strong>Tích điểm thành viên (Loyalty)</strong> theo hạng Member / VIP / VVIP.</li>
+                <li>Kết nối 100% CSDL MySQL thật (không dùng dữ liệu giả tĩnh), hỗ trợ quản trị &amp; thống kê doanh thu trực quan.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>👥 Hai phân hệ người dùng chính</h3>
+              <ul>
+                <li><strong>Khách hàng (Client — Dark Mode):</strong>
+                  Xem phim đang/sắp chiếu, lọc theo thể loại &amp; từ khóa, chọn ghế (Thường / VIP / Đôi), đặt combo bắp nước, dùng điểm &amp; voucher, tra cứu vé QR, xem hồ sơ &amp; trang hỗ trợ.</li>
+                <li><strong>Quản trị viên (Admin — Light Mode):</strong>
+                  Xem Dashboard KPI &amp; biểu đồ doanh thu 7 ngày, CRUD Phim, Cụm rạp (tự tạo 96 ghế/phòng), Suất chiếu, Đơn hàng (duyệt / hủy hoàn điểm), Khuyến mãi &amp; Phân quyền tài khoản.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>🎬 Danh mục phim &amp; rạp</h3>
+              <p>15 bộ phim (10 đang chiếu, 5 sắp chiếu), 4 cụm rạp tại TP.HCM, Hà Nội, Đà Nẵng với định dạng 2D / 3D / IMAX.</p>
+            </div>
+            <div class="card">
+              <h3>⭐ Chính sách Loyalty</h3>
+              <p>Tích 5% tiền vé &amp; 3% bắp nước; quy đổi <code>1 điểm = 1.000₫</code> (tối thiểu 10 điểm, tối đa 50% giá trị đơn).</p>
+            </div>
+            <div class="card">
+              <h3>🔒 An toàn dữ liệu</h3>
+              <p>Chống SQL Injection (PDO), CSRF token ở mọi form, khóa đăng nhập 60s khi sai 5 lần, chống đặt trùng ghế bằng DB Unique Key.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>1. Tổng quan dự án MovieGo</span>
+          <span>Slide 2 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 2. KHẢO SÁT -->
+      <section class="slide" data-title="2. Khảo sát hệ thống"
+        data-note="Phần 2: Khảo sát. Nhóm đã khảo sát 2 phía: quy trình bán vé truyền thống tại quầy và tham khảo trải nghiệm các web/app rạp lớn như CGV, Lotte Cinema, Beta Cinemas để rút ra các tính năng cốt lõi cần có cho MovieGo.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">2. Khảo sát &amp; Phân tích yêu cầu</span>
+            <h2 class="slide-title">Khảo sát thực tế &amp; Bài toán đặt ra</h2>
+          </div>
+          <span class="pill pill-blue">Tham khảo CGV / Lotte / Beta</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="card">
+            <h3>📊 So sánh mô hình cũ và giải pháp của MovieGo</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 22%;">Tiêu chí khảo sát</th>
+                  <th style="width: 36%;">Thực trạng (Đặt tại quầy / Web đơn giản)</th>
+                  <th style="width: 42%;">Giải pháp triển khai trên MovieGo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Chọn ghế &amp; Suất chiếu</strong></td>
+                  <td>Khách phải hỏi nhân viên giờ trống, không nhìn thấy sơ đồ ghế còn lại theo từng phòng.</td>
+                  <td>Sơ đồ 96 ghế (A–H, 1–12) phân màu Ghế thường / VIP / Ghế đôi, khóa ghế đã bán theo thời gian thực.</td>
+                </tr>
+                <tr>
+                  <td><strong>Giữ chỗ khi thanh toán</strong></td>
+                  <td>Dễ xảy ra tranh chấp ghế khi hai người cùng bấm thanh toán 1 ghế.</td>
+                  <td>Countdown giữ ghế <strong>10 phút</strong> theo phiên + ràng buộc <code>UNIQUE (showtime_id, seat_id)</code> trong Transaction.</td>
+                </tr>
+                <tr>
+                  <td><strong>Ưu đãi &amp; Thành viên</strong></td>
+                  <td>Chỉ giảm giá thủ công, không tự tính hạng hay hoàn điểm nếu đơn bị hủy.</td>
+                  <td>Kết hợp đồng thời <strong>Voucher + Điểm thưởng</strong>; Admin hủy đơn tự hoàn điểm đã dùng &amp; thu hồi điểm tích.</td>
+                </tr>
+                <tr>
+                  <td><strong>Nhận vé &amp; Tra cứu</strong></td>
+                  <td>Dễ làm mất vé giấy, không tra cứu lại lịch sử giao dịch online.</td>
+                  <td>Cấp <strong>Vé điện tử kèm mã QR SVG</strong>, hỗ trợ tra cứu theo mã đơn <code>ORD-...</code> hoặc số điện thoại.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>✅ Giao diện tối ưu</h3>
+              <p>Học hỏi giao diện Dark Mode dịu mắt của các nền tảng phim hiện đại, hiển thị rõ độ tuổi (<code>P / T13 / T16 / T18</code>).</p>
+            </div>
+            <div class="card">
+              <h3>✅ Hỗ trợ đầy đủ</h3>
+              <p>Bổ sung trang Hỗ trợ khách hàng (<code>/cinema/support</code>) gồm Quy định đặt vé, Bảo mật và FAQ giải đáp nhanh.</p>
+            </div>
+            <div class="card">
+              <h3>✅ Quản trị tập trung</h3>
+              <p>Admin quản lý mọi dữ liệu trên 1 cổng duy nhất kèm biểu đồ doanh thu 7 ngày và tỉ lệ thanh toán MoMo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>2. Khảo sát &amp; Phân tích bài toán</span>
+          <span>Slide 3 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 3. CÔNG CỤ & CÔNG NGHỆ SỬ DỤNG -->
+      <section class="slide" data-title="3. Công cụ và Công nghệ sử dụng"
+        data-note="Phần 3: Công cụ và công nghệ. Về Backend nhóm dùng PHP 8 theo mô hình MVC kết nối MySQL qua PDO. Frontend dùng Tailwind CSS, Lucide Icons, Chart.js và JavaScript thuần (có sẵn tùy chọn React SPA). Công cụ lập trình gồm Laragon, VS Code, phpMyAdmin và Git/GitHub.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">3. Công cụ &amp; Công nghệ sử dụng</span>
+            <h2 class="slide-title">Kiến trúc kỹ thuật &amp; Bộ công cụ phát triển</h2>
+          </div>
+          <span class="pill pill-green">PHP 8 MVC • MySQL • Tailwind CSS</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card">
+              <h3>⚙️ Backend &amp; Bảo mật</h3>
+              <ul>
+                <li><strong>PHP 8.1+ (MVC thuần):</strong> Tách rõ Router (<code>public/index.php</code>), Controllers, Core &amp; Views.</li>
+                <li><strong>PDO Prepared Statements:</strong> Chống SQL Injection, hỗ trợ Transaction (<code>FOR UPDATE</code>).</li>
+                <li><strong>Core Modules:</strong> <code>Loyalty.php</code>, <code>CatalogSync.php</code>, <code>helpers.php</code> (CSRF, Auth, Rate Limit).</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>🎨 Frontend &amp; Trực quan hóa</h3>
+              <ul>
+                <li><strong>Tailwind CSS:</strong> Responsive Mobile &amp; Desktop, tách biệt Dark Mode (Client) &amp; Light Mode (Admin).</li>
+                <li><strong>Lucide Icons &amp; Chart.js:</strong> Biểu đồ doanh thu 7 ngày ở Admin Dashboard.</li>
+                <li><strong>Vanilla JS + tùy chọn React SPA:</strong> Slider phim, sơ đồ ghế, đếm ngược giữ ghế, FAQ.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>🗄️ CSDL &amp; Công cụ nhóm</h3>
+              <ul>
+                <li><strong>MySQL (<code>cinema_db</code>):</strong> 15 bảng chuẩn hóa có khóa ngoại + <code>sync_meta</code>.</li>
+                <li><strong>Laragon &amp; phpMyAdmin:</strong> Môi trường Web Server Apache/PHP &amp; quản trị DB cục bộ.</li>
+                <li><strong>VS Code &amp; Git / GitHub:</strong> Code, review Pull Request &amp; đồng bộ <code>catalog_sync.json</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card card-amber">
+            <h3>🏗️ Cấu trúc thư mục dự án (<code>WEB212</code>)</h3>
+            <div class="flow-row" style="margin-top:8px;">
+              <div class="flow-step">
+                <h4><code>public/index.php</code></h4>
+                <p>Điều hướng URL Client &amp; bảo vệ toàn bộ route <code>/admin/*</code>.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <h4><code>app/Controllers/</code></h4>
+                <p><code>CinemaController</code>, <code>AdminCinemaController</code>, <code>AuthController</code>.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <h4><code>app/Core/</code></h4>
+                <p><code>Database</code>, <code>Loyalty</code>, <code>CatalogSync</code>, <code>helpers</code>.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <h4><code>app/Views/</code></h4>
+                <p>Giao diện Client (<code>client/cinema/*</code>) &amp; Admin (<code>admin/cinema/*</code>).</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <h4><code>database/</code></h4>
+                <p><code>cinema_db.sql</code>, <code>migration_points.sql</code>, <code>catalog_sync.json</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>3. Công cụ &amp; Công nghệ sử dụng</span>
+          <span>Slide 4 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 4. CÁC CHỨC NĂNG CHÍNH & LUỒNG HOẠT ĐỘNG -->
+      <section class="slide" data-title="4. Các chức năng chính trong luồng hoạt động"
+        data-note="Phần 4: Luồng hoạt động chính. Khách hàng đi qua 5 bước từ trang chủ đến nhận vé QR. Bên cạnh đó còn có các trang bổ trợ như Khuyến mãi, Điểm thưởng, Hồ sơ cá nhân, Tra cứu vé và Hỗ trợ. Phía Admin có 7 module quản trị đầy đủ.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">4. Chức năng chính &amp; Luồng hoạt động</span>
+            <h2 class="slide-title">Luồng Đặt Vé Khách Hàng &amp; Phân Hệ Quản Trị</h2>
+          </div>
+          <span class="pill pill-amber">End-to-End Flow</span>
+        </div>
+
+        <div class="slide-body">
+          <div>
+            <p style="font-size:12.5px; color:#fbbf24; font-weight:700; margin-bottom:8px;">A. LUỒNG ĐẶT VÉ KHÁCH HÀNG (CLIENT)</p>
+            <div class="flow-row">
+              <div class="flow-step">
+                <div class="flow-num">1</div>
+                <h4>Trang chủ (<code>/cinema</code>)</h4>
+                <p>Hero Slider 6 phim, tìm kiếm tên/diễn viên, lọc thể loại, tab Đang chiếu / Sắp chiếu.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-num">2</div>
+                <h4>Chi tiết (<code>/cinema/detail</code>)</h4>
+                <p>Xem thông tin phim, chọn 1 trong 4 cụm rạp &amp; suất chiếu (2D/3D/IMAX).</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-num">3</div>
+                <h4>Chọn ghế (<code>/cinema/seats</code>)</h4>
+                <p>Chọn ghế Thường/VIP/Đôi trực quan (khóa ghế đã bán) + thêm Combo bắp nước.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-num">4</div>
+                <h4>Thanh toán (<code>/cinema/checkout</code>)</h4>
+                <p>Giữ ghế 10 phút, áp Voucher + Điểm thưởng, chọn MoMo/VNPay/ZaloPay/Thẻ.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-num">5</div>
+                <h4>Vé QR (<code>/cinema/ticket</code>)</h4>
+                <p>Xuất vé điện tử + mã QR SVG, tích điểm tự động, hỗ trợ tra cứu theo mã/SĐT.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>✨ Tiện ích khách hàng khác</h3>
+              <ul>
+                <li><strong>Khuyến mãi (<code>/cinema/promotions</code>):</strong> Danh sách Voucher copy nhanh &amp; đặc quyền hạng Member / VIP / VVIP.</li>
+                <li><strong>Điểm thưởng &amp; Hồ sơ (<code>/points</code>, <code>/profile</code>):</strong> Theo dõi số dư điểm, lịch sử cộng/trừ điểm, cập nhật thông tin.</li>
+                <li><strong>Hỗ trợ khách hàng (<code>/cinema/support</code>):</strong> Quy định đặt vé, Bảo mật &amp; FAQ dạng accordion.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>🛠️ Phân hệ Quản trị (<code>/admin/cinema</code>)</h3>
+              <ul>
+                <li><strong>Dashboard:</strong> 4 KPI (Doanh thu, Đơn hàng, Vé bán, Khách hàng) + Biểu đồ doanh thu 7 ngày.</li>
+                <li><strong>Quản lý Phim, Rạp, Suất chiếu:</strong> Thêm/Sửa/Xóa + tự xuất file đồng bộ Git.</li>
+                <li><strong>Quản lý Đơn hàng &amp; Điểm:</strong> Cập nhật trạng thái đơn; hủy đơn tự hoàn điểm &amp; mở lại ghế.</li>
+                <li><strong>Khuyến mãi &amp; Tài khoản:</strong> Bật/tắt mã giảm giá, chỉnh điểm thưởng &amp; phân quyền Admin/Customer.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>4. Các chức năng chính &amp; Luồng hoạt động</span>
+          <span>Slide 5 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 5. QUẢN LÝ DỰ ÁN (GITHUB & EXCEL) -->
+      <section class="slide" data-title="5. Quản lý dự án (GitHub & Excel)"
+        data-note="Phần 5: Quản lý dự án. Nhóm quản lý tiến độ bằng bảng phân công Excel/Google Sheet kết hợp quản lý mã nguồn trên GitHub. Các bạn nhớ mở sẵn tab GitHub Pull Requests/Insights và file Excel phân công để chiếu cho thầy kiểm tra trực tiếp.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">5. Quản lý dự án (GitHub &amp; Bảng phân công)</span>
+            <h2 class="slide-title">Quy trình làm việc nhóm qua GitHub &amp; Theo dõi tiến độ</h2>
+          </div>
+          <span class="pill pill-blue">Repo: vutienlapph65133-sketch/WEB-212</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-1-2">
+            <div class="card">
+              <h3>🐙 Quy trình Git &amp; GitHub thực tế</h3>
+              <ul>
+                <li><strong>Nhánh chính:</strong> <code>main</code> (lưu mã nguồn ổn định để báo cáo).</li>
+                <li><strong>Nhánh tính năng:</strong> Tạo nhánh riêng theo người/việc (<code>lap1..5</code>, <code>cong1..6</code>, <code>dat1..3</code>, <code>sua-ma-ap-ve</code>, <code>hienthithongbaororangtrengiaodien</code>).</li>
+                <li><strong>Pull Request &amp; Review:</strong> Đã merge <strong>18 Pull Requests</strong> (#1 → #18) với tổng <strong>38 commits</strong>.</li>
+                <li><strong>Đồng bộ dữ liệu nhóm:</strong> Dùng <code>CatalogSync</code> + <code>catalog_sync.json</code> giúp các máy tự cập nhật phim &amp; suất chiếu sau khi <code>git pull</code>.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>📑 Bảng phân công &amp; Kiểm soát tiến độ (Mẫu Excel / Sheet)</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thành viên</th>
+                    <th>Phụ trách chính (theo Git)</th>
+                    <th>Commits</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Vũ Tiến Lập</strong></td>
+                    <td>Khung hệ thống, Tích điểm Loyalty, Support, Đồng bộ dữ liệu phim/suất chiếu</td>
+                    <td>22</td>
+                    <td><span class="pill pill-green">Hoàn thành</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Đạt</strong></td>
+                    <td>Bắt buộc đăng nhập khi mua vé, xử lý mã giảm giá thanh toán, thông báo vé</td>
+                    <td>7</td>
+                    <td><span class="pill pill-green">Hoàn thành</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Thành Công</strong></td>
+                    <td>Trang Profile cá nhân, tối ưu điều hướng &amp; hỗ trợ khách hàng</td>
+                    <td>5</td>
+                    <td><span class="pill pill-green">Hoàn thành</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>benkailst1</strong></td>
+                    <td>Tối ưu code controller, cập nhật CSDL &amp; ghép luồng tổng thể</td>
+                    <td>7</td>
+                    <td><span class="pill pill-green">Hoàn thành</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="evidence-box" style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+            <div>
+              <strong style="color:#fbbf24; font-size:13px;">📸 Checklist minh chứng mở trực tiếp khi Thầy kiểm tra:</strong>
+              <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+                1) Tab <strong>GitHub → Pull requests (Closed: 18)</strong> &amp; <strong>Insights → Contributors</strong> &nbsp;|&nbsp;
+                2) File <strong>Excel / Google Sheet</strong> theo dõi task nhóm &nbsp;|&nbsp;
+                3) Terminal chạy <code>git log --oneline</code> / <code>git shortlog -sn</code>.
+              </p>
+            </div>
+            <span class="pill pill-amber" style="white-space:nowrap;">Sẵn sàng đối chiếu</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>5. Quản lý dự án trên GitHub &amp; Excel</span>
+          <span>Slide 6 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 6. KHÓ KHĂN, GIẢI PHÁP & KẾT LUẬN -->
+      <section class="slide" data-title="6. Khó khăn, Giải pháp và Kết luận"
+        data-note="Phần 6: Khó khăn, giải pháp và Kết luận. Trong quá trình làm nhóm gặp 4 vấn đề lớn: tranh chấp ghế khi đặt cùng lúc, tính và hoàn điểm Loyalty không bị sai lệch, bảo mật form/admin, và đồng bộ phim khi mỗi người dùng Laragon riêng. Tất cả đều đã có giải pháp kỹ thuật triệt để.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">6. Khó khăn, Giải pháp &amp; Kết luận</span>
+            <h2 class="slide-title">Bài học kỹ thuật &amp; Hướng phát triển</h2>
+          </div>
+          <span class="pill pill-rose">4 Vấn đề &amp; Giải pháp thực tế</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card">
+              <h3>🚧 Khó khăn gặp phải</h3>
+              <ul>
+                <li><strong>Trùng ghế khi đặt cùng thời điểm:</strong> Hai khách cùng chọn 1 ghế ở cùng 1 suất chiếu.</li>
+                <li><strong>Sai lệch điểm Loyalty khi hủy đơn:</strong> Hủy đơn nhiều lần có thể bị hoàn điểm trùng lặp.</li>
+                <li><strong>Đồng bộ dữ liệu nhóm qua Git:</strong> Thêm phim/suất chiếu ở MySQL máy này nhưng máy khác <code>git pull</code> không thấy.</li>
+                <li><strong>Lỗi hiển thị &amp; điều hướng UI:</strong> Thanh menu luôn highlight Trang chủ, thiếu trang Hỗ trợ và link Khuyến mãi thành viên.</li>
+              </ul>
+            </div>
+
+            <div class="card card-amber">
+              <h3>💡 Giải pháp đã áp dụng</h3>
+              <ul>
+                <li><strong>DB Constraint + Hold 10 phút:</strong> Ràng buộc <code>UNIQUE (showtime_id, seat_id)</code> + Transaction giữ chỗ 10 phút.</li>
+                <li><strong>Khóa dòng &amp; cờ hoàn điểm (<code>Loyalty.php</code>):</strong> Dùng <code>FOR UPDATE</code> và kiểm tra lịch sử <code>type='refund'</code> chỉ hoàn 1 lần.</li>
+                <li><strong>Cơ chế <code>CatalogSync.php</code>:</strong> Tự xuất <code>database/catalog_sync.json</code> khi sửa Admin và tự nhập bằng SHA-1 hash khi máy khác mở web.</li>
+                <li><strong>Chuẩn hóa Header/Footer:</strong> Highlight route + hash JS (<code>#now-showing</code>, <code>#coming-soon</code>) và bổ sung <code>/cinema/support</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="display:grid; grid-template-columns: 1.2fr 1fr; gap:18px;">
+            <div>
+              <h3>🏁 Kết luận</h3>
+              <p>Dự án <strong>MovieGo</strong> đã hoàn thành đầy đủ các mục tiêu đề ra: giao diện hiện đại, luồng đặt vé mượt mà kết nối MySQL thật, hệ thống điểm thưởng &amp; voucher chặt chẽ cùng trang quản trị trực quan.</p>
+            </div>
+            <div>
+              <h3>🚀 Hướng phát triển tiếp theo</h3>
+              <p>Tích hợp cổng thanh toán QR thật (VNPay/MoMo sandbox), gửi email vé điện tử tự động cho khách và nâng cấp bộ lọc lịch chiếu theo ngày/định dạng.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>6. Khó khăn, Giải pháp &amp; Kết luận</span>
+          <span>Slide 7 / 8</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 7. DEMO & Q&A -->
+      <section class="slide" data-title="7. Kịch bản Demo & Hỏi đáp"
+        data-note="Phần 7: Demo trực tiếp. Nhóm sẽ demo theo đúng kịch bản 5 bước trên trình duyệt: xem phim & tìm kiếm, chọn rạp và ghế VIP/Combo, thanh toán áp voucher + điểm thưởng để ra vé QR, tra cứu lại vé, và mở trang Admin để quản lý phim/duyệt đơn xem biểu đồ doanh thu.">
+        <div class="slide-header">
+          <div>
+            <span class="section-tag">7. Demo Trực Tiếp &amp; Q&amp;A</span>
+            <h2 class="slide-title">Kịch bản Demo Sản Phẩm Trên Website</h2>
+          </div>
+          <span class="pill pill-green">Live Demo • Laragon / Localhost</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="flow-row">
+            <div class="flow-step">
+              <div class="flow-num">1</div>
+              <h4>Khám phá &amp; Tìm phim</h4>
+              <p>Mở Trang chủ, chuyển tab Đang chiếu / Sắp chiếu, lọc theo thể loại &amp; từ khóa.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">2</div>
+              <h4>Chọn rạp &amp; Ghế ngồi</h4>
+              <p>Vào chi tiết phim, chọn Cụm rạp &amp; Suất chiếu, chọn ghế VIP/Đôi + Combo bắp nước.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">3</div>
+              <h4>Thanh toán &amp; Loyalty</h4>
+              <p>Nhập mã giảm giá (<code>CINEMA20</code>) + dùng điểm thưởng, xác nhận đặt vé.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">4</div>
+              <h4>Vé QR &amp; Tra cứu</h4>
+              <p>Xem vé QR điện tử vừa tạo, vào mục Tra cứu vé nhập mã <code>ORD-...</code> kiểm tra lại.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">5</div>
+              <h4>Admin Portal</h4>
+              <p>Đăng nhập Admin xem Dashboard Chart.js, thêm phim mới &amp; quản lý đơn hàng.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card-amber">
+              <h3>🔗 Truy cập nhanh các trang Demo (khi chạy server)</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <a class="demo-link" href="/cinema" target="_blank">Trang chủ (/cinema)</a>
+                <a class="demo-link" href="/cinema/promotions" target="_blank">Khuyến mãi (/cinema/promotions)</a>
+                <a class="demo-link" href="/cinema/ticket" target="_blank">Tra cứu vé (/cinema/ticket)</a>
+                <a class="demo-link" href="/cinema/support" target="_blank">Hỗ trợ (/cinema/support)</a>
+                <a class="demo-link" href="/admin/cinema" target="_blank">Admin (/admin/cinema)</a>
+              </div>
+              <p style="font-size:11.5px; color:#94a3b8; margin-top:10px;">
+                Tài khoản Admin mẫu: <code>admin@moviego.vn</code> / <code>password</code> &nbsp;•&nbsp;
+                Khách hàng mẫu: <code>nguyenvanan@gmail.com</code> / <code>password</code>
+              </p>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+              <div style="font-size:28px; font-weight:900; color:#fbbf24;">Cảm ơn Thầy &amp; Các bạn đã lắng nghe!</div>
+              <p style="margin-top:8px; font-size:14px; color:#cbd5e1;">
+                Nhóm xin phép bắt đầu phần <strong>Demo trực tiếp</strong> và nhận câu hỏi góp ý (Q&amp;A).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>7. Demo &amp; Hỏi đáp • MovieGo WEB212</span>
+          <span>Slide 8 / 8</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Thanh tiến độ dưới cùng -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- Khung ghi chú thuyết trình -->
+  <aside class="notes-panel" id="notes-panel">
+    <h4>Gợi ý lời thuyết trình (Slide <span id="note-slide-num">1</span>)</h4>
+    <p id="note-text"></p>
+  </aside>
+
+  <!-- Modal danh sách tất cả slide -->
+  <div class="overview-modal" id="overview-modal">
+    <div style="max-width:1120px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <h2 style="font-size:20px; font-weight:800; color:#fbbf24;">Chọn nhanh Slide thuyết trình</h2>
+      <button class="btn" onclick="toggleOverview()">Đóng (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function renderSlide(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById('progress-fill').style.width = `${((current + 1) / slides.length) * 100}%`;
+      document.getElementById('note-slide-num').textContent = current + 1;
+      document.getElementById('note-text').textContent = slides[current].dataset.note || '';
+      renderOverview();
+    }
+
+    function nextSlide() { renderSlide(current + 1); }
+    function prevSlide() { renderSlide(current - 1); }
+
+    function toggleNotes() {
+      document.getElementById('notes-panel').classList.toggle('open');
+    }
+
+    function toggleOverview() {
+      document.getElementById('overview-modal').classList.toggle('open');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function renderOverview() {
+      const grid = document.getElementById('overview-grid');
+      grid.innerHTML = slides.map((s, i) => `
+        <div class="overview-item ${i === current ? 'current' : ''}" onclick="renderSlide(${i}); toggleOverview();">
+          <div style="font-size:11px; color:#fbbf24; font-weight:800; margin-bottom:4px;">SLIDE ${i + 1}</div>
+          <div style="font-size:13px; color:#fff; font-weight:700; line-height:1.35;">${s.dataset.title}</div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleOverview();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key === 'Escape') {
+        document.getElementById('overview-modal').classList.remove('open');
+      }
+    });
+
+    renderSlide(0);
+
+    // Tự động điều chỉnh link Demo nếu mở trực tiếp bằng file:// hoặc qua thư mục con /WEB212/
+    (function fixDemoLinks() {
+      let base = '';
+      if (window.location.protocol === 'file:') {
+        base = 'http://localhost/WEB212/public';
+      } else if (window.location.pathname.startsWith('/WEB212/')) {
+        base = '/WEB212/public';
+      }
+      if (!base) return;
+      document.querySelectorAll('.demo-link').forEach(a => {
+        const href = a.getAttribute('href');
+        if (href && href.startsWith('/')) {
+          a.setAttribute('href', base + href);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
