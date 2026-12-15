@@ -11,6 +11,7 @@ $combos        = $combos ?? [];
 $code          = $code ?? '';
 $phone         = $phone ?? '';
 $searchResults = $searchResults ?? [];
+$myOrders      = $myOrders ?? [];
 $searched      = $searched ?? false;
 $cancelNotice  = $cancelNotice ?? '';
 $cancelError   = $cancelError ?? '';
@@ -40,30 +41,48 @@ $cancelError   = $cancelError ?? '';
     <form method="post" action="/cinema/ticket" class="flex flex-col sm:flex-row gap-3">
       <div class="relative flex-1">
         <i data-lucide="ticket" class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input type="text" name="search_code" value="<?= htmlspecialchars($code) ?>" placeholder="Nhập mã vé (ORD-...)"
-               class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-amber-500">
+        <input type="text" id="search-code-input" name="search_code" value="<?= htmlspecialchars($code) ?>" placeholder="Nhập mã vé (ORD-...)"
+               class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-8 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-amber-500">
+        <?php if ($code !== ''): ?>
+          <button type="button" onclick="document.getElementById('search-code-input').value=''; this.remove();" title="Xóa mã"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white text-xs font-bold">&times;</button>
+        <?php endif; ?>
       </div>
       <div class="relative flex-1">
         <i data-lucide="phone" class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-        <input type="tel" name="search_phone" value="<?= htmlspecialchars($phone) ?>" placeholder="Hoặc nhập số điện thoại"
+        <input type="tel" id="search-phone-input" name="search_phone" value="<?= htmlspecialchars($phone) ?>" placeholder="Hoặc nhập số điện thoại"
                class="w-full bg-gray-950 border border-gray-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
       </div>
-      <button type="submit" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
+      <button type="submit" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
         <span>Tra cứu</span>
       </button>
     </form>
 
-    <!-- Kết quả tìm kiếm theo SĐT nếu có nhiều vé -->
-    <?php if (!empty($searchResults) && count($searchResults) > 1): ?>
+    <?php
+      $listToDisplay = !empty($searchResults) ? $searchResults : $myOrders;
+      $listTitle = !empty($phone)
+        ? 'Tìm thấy ' . count($listToDisplay) . ' vé của số điện thoại này:'
+        : (function_exists('isAdmin') && isAdmin() ? 'Danh sách vé gần đây (' . count($listToDisplay) . '):' : 'Vé đã đặt của bạn (' . count($listToDisplay) . '):');
+    ?>
+    <?php if (!empty($listToDisplay)): ?>
       <div class="mt-4 pt-4 border-t border-gray-800">
-        <p class="text-xs text-amber-400 font-semibold mb-2">Tìm thấy <?= count($searchResults) ?> vé của số điện thoại này:</p>
-        <div class="space-y-1.5 max-h-40 overflow-y-auto">
-          <?php foreach ($searchResults as $sr): ?>
-            <a href="/cinema/ticket?code=<?= urlencode($sr['code']) ?>" 
-               class="flex items-center justify-between p-2 rounded-lg bg-gray-950 hover:bg-gray-800 text-xs text-gray-300 transition-colors <?= $sr['code'] === $code ? 'border border-amber-500/50 text-white' : '' ?>">
-              <span class="font-mono font-bold text-amber-400"><?= htmlspecialchars($sr['code']) ?></span>
-              <span><?= htmlspecialchars($sr['movie_title']) ?></span>
-              <span class="text-gray-500"><?= date('d/m/Y H:i', strtotime($sr['starts_at'])) ?></span>
+        <p class="text-xs text-amber-400 font-semibold mb-2"><?= htmlspecialchars($listTitle) ?></p>
+        <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          <?php foreach ($listToDisplay as $sr): ?>
+            <a href="/cinema/ticket?code=<?= urlencode($sr['code']) ?>"
+               class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-950 hover:bg-gray-800 text-xs text-gray-300 transition-colors <?= strcasecmp((string)$sr['code'], (string)$code) === 0 ? 'border border-amber-500/60 text-white' : 'border border-gray-800/70' ?>">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono font-bold text-amber-400 shrink-0"><?= htmlspecialchars($sr['code']) ?></span>
+                <span class="truncate font-medium text-white"><?= htmlspecialchars($sr['movie_title']) ?></span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] shrink-0">
+                <span class="text-gray-400"><?= date('d/m/Y H:i', strtotime($sr['starts_at'])) ?></span>
+                <?php if (($sr['status'] ?? '') === 'cancelled'): ?>
+                  <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 font-semibold">Đã hủy</span>
+                <?php elseif (($sr['status'] ?? '') === 'completed'): ?>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Hợp lệ</span>
+                <?php endif; ?>
+              </div>
             </a>
           <?php endforeach; ?>
         </div>

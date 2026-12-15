@@ -612,13 +612,19 @@ class CinemaController
     public function ticket()
     {
         $pdo = Database::pdo();
-        $code = trim($_GET['code'] ?? $_POST['search_code'] ?? '');
-        $phone = trim($_POST['search_phone'] ?? '');
+        if (isPost()) {
+            $code  = strtoupper(trim($_POST['search_code'] ?? ''));
+            $phone = trim($_POST['search_phone'] ?? '');
+        } else {
+            $code  = strtoupper(trim($_GET['code'] ?? ''));
+            $phone = trim($_GET['phone'] ?? '');
+        }
 
         $order = null;
         $seats = [];
         $combos = [];
         $searchResults = [];
+        $myOrders = [];
         $searched = false;
 
         $user = currentUser();
@@ -679,47 +685,88 @@ class CinemaController
             }
         }
 
-        if (!$user && ($phone !== '' || $code !== '')) {
+        if (!$user && ($phone !== '' || $code !== '' || isPost())) {
             $searched = true;
-            $privacyNotice = 'Vì lý do bảo mật, vui lòng đăng nhập tài khoản đã đặt vé để xem thông tin vé điện tử.';
+            $privacyNotice = ($phone === '' && $code === '')
+                ? 'Vui lòng nhập mã vé hoặc đăng nhập tài khoản để xem vé đã đặt của bạn.'
+                : 'Vì lý do bảo mật, vui lòng đăng nhập tài khoản đã đặt vé để xem thông tin vé điện tử.';
             if ($code !== '' && preg_match('/^[A-Za-z0-9\-]+$/', $code)) {
                 $_SESSION['redirect_after_login'] = '/cinema/ticket?code=' . urlencode($code);
                 $_SESSION['auth_notice'] = $privacyNotice;
             }
-        } else {
+        } elseif ($user) {
+            // Tải danh sách vé của tài khoản đang đăng nhập (Admin xem tối đa 20 vé gần nhất)
+            $userPhoneNorm = preg_replace('/\D+/', '', (string)($user['phone'] ?? ''));
+            if (isAdmin()) {
+                $myStmt = $pdo->query(
+                    "SELECT o.id, o.code, o.status, o.total, o.customer_name, o.customer_phone,
+                            m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                     FROM orders o
+                     JOIN showtimes s ON s.id = o.showtime_id
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN screens sc ON sc.id = s.screen_id
+                     JOIN cinemas c ON c.id = sc.cinema_id
+                     ORDER BY o.created_at DESC
+                     LIMIT 20"
+                );
+                $myOrders = $myStmt->fetchAll();
+            } else {
+                $myStmt = $pdo->prepare(
+                    "SELECT o.id, o.code, o.status, o.total, o.customer_name, o.customer_phone,
+                            m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                     FROM orders o
+                     JOIN showtimes s ON s.id = o.showtime_id
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN screens sc ON sc.id = s.screen_id
+                     JOIN cinemas c ON c.id = sc.cinema_id
+                     WHERE o.user_id = ?
+                        OR (o.user_id IS NULL AND ? != '' AND REPLACE(REPLACE(REPLACE(o.customer_phone, ' ', ''), '-', ''), '.', '') = ?)
+                     ORDER BY o.created_at DESC
+                     LIMIT 20"
+                );
+                $myStmt->execute([(int)$user['id'], $userPhoneNorm, $userPhoneNorm]);
+                $myOrders = $myStmt->fetchAll();
+            }
+
             if ($phone !== '') {
                 $searched = true;
-                $userPhone = (string)($user['phone'] ?? '');
-                $canSearchPhone = isAdmin() || ($userPhone !== '' && $userPhone === $phone);
+                $normPhone = preg_replace('/\D+/', '', $phone);
+                if ($normPhone === '') {
+                    $normPhone = $phone;
+                }
 
-                if (!$canSearchPhone) {
-                    $privacyNotice = 'Vì lý do bảo mật, bạn chỉ có thể tra cứu vé bằng số điện thoại của tài khoản đang đăng nhập.';
-                    $code = '';
-                } else {
-                    $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
-                            FROM orders o
-                            JOIN showtimes s ON s.id = o.showtime_id
-                            JOIN movies m ON m.id = s.movie_id
-                            JOIN screens sc ON sc.id = s.screen_id
-                            JOIN cinemas c ON c.id = sc.cinema_id
-                            WHERE o.customer_phone = ?";
-                    $params = [$phone];
-                    if (!isAdmin()) {
-                        $sql .= " AND (o.user_id = ? OR o.user_id IS NULL)";
-                        $params[] = (int)$user['id'];
-                    }
-                    if ($code !== '') {
-                        $sql .= " AND o.code = ?";
-                        $params[] = $code;
-                    }
-                    $sql .= " ORDER BY o.created_at DESC";
-                    $stmt = $pdo->prepare($sql);
-                    $stmt->execute($params);
-                    $searchResults = $stmt->fetchAll();
-                    if ($code === '' && !empty($searchResults)) {
+                $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                        FROM orders o
+                        JOIN showtimes s ON s.id = o.showtime_id
+                        JOIN movies m ON m.id = s.movie_id
+                        JOIN screens sc ON sc.id = s.screen_id
+                        JOIN cinemas c ON c.id = sc.cinema_id
+                        WHERE REPLACE(REPLACE(REPLACE(o.customer_phone, ' ', ''), '-', ''), '.', '') = ?";
+                $params = [$normPhone];
+                if (!isAdmin()) {
+                    $sql .= " AND (o.user_id = ? OR (o.user_id IS NULL AND ? != '' AND ? = ?))";
+                    $params[] = (int)$user['id'];
+                    $params[] = $userPhoneNorm;
+                    $params[] = $userPhoneNorm;
+                    $params[] = $normPhone;
+                }
+                $sql .= " ORDER BY o.created_at DESC";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $searchResults = $stmt->fetchAll();
+
+                if (!empty($searchResults)) {
+                    $matchedCodes = array_column($searchResults, 'code');
+                    if ($code === '' || !in_array($code, $matchedCodes, true)) {
                         $code = $searchResults[0]['code'];
                     }
+                } else {
+                    $code = '';
                 }
+            } elseif ($code === '' && !empty($myOrders)) {
+                // Vào trang Tra cứu vé khi đã đăng nhập -> tự hiển thị danh sách vé & vé gần nhất
+                $searchResults = $myOrders;
+                $code = $myOrders[0]['code'];
             }
 
             if ($code !== '' && $privacyNotice === '') {
@@ -740,9 +787,10 @@ class CinemaController
                 $fetchedOrder = $stmt->fetch();
 
                 if ($fetchedOrder) {
+                    $orderPhoneNorm = preg_replace('/\D+/', '', (string)($fetchedOrder['customer_phone'] ?? ''));
                     $isOwner = isAdmin()
                         || (!empty($fetchedOrder['user_id']) && (int)$fetchedOrder['user_id'] === (int)$user['id'])
-                        || (empty($fetchedOrder['user_id']) && !empty($user['phone']) && $user['phone'] === ($fetchedOrder['customer_phone'] ?? ''));
+                        || (empty($fetchedOrder['user_id']) && $userPhoneNorm !== '' && $userPhoneNorm === $orderPhoneNorm);
 
                     if (!$isOwner) {
                         $order = null;
@@ -780,6 +828,7 @@ class CinemaController
             'code',
             'phone',
             'searchResults',
+            'myOrders',
             'searched',
             'privacyNotice',
             'cancelNotice',
