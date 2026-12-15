@@ -216,7 +216,7 @@ INSERT INTO users (full_name, email, phone, password_hash, role, points_balance)
 
 INSERT INTO movies (id, title, poster, backdrop, description, duration, rating, age_rating, release_date, director, cast_list, language, status) VALUES
 (1, 'Avengers: Doomsday',
- 'https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDhRkZoNNsM4hXx.jpg',
+ 'https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg',
  'https://image.tmdb.org/t/p/original/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg',
  'Các siêu anh hùng Avengers tập hợp lần cuối cùng để đối đầu với mối đe dọa Doctor Doom.',
  165, 8.5, 'T13', '2026-05-01', 'Joe Russo, Anthony Russo',

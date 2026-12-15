@@ -191,9 +191,37 @@ $msg    = $msg ?? '';
         </div>
       </div>
 
-      <div>
-        <label class="block font-semibold text-gray-700 mb-1">Link ảnh Poster (URL)</label>
-        <input type="url" name="poster" id="form-poster" placeholder="https://..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Link ảnh Poster (URL)</label>
+          <input type="url" name="poster" id="form-poster" placeholder="https://..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Link ảnh nền Backdrop (URL)</label>
+          <input type="url" name="backdrop" id="form-backdrop" placeholder="https://..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Link Trailer YouTube (URL)</label>
+          <input type="url" name="trailer_url" id="form-trailer" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Ngôn ngữ / Phụ đề</label>
+          <input type="text" name="language" id="form-language" value="Tiếng Việt" placeholder="Tiếng Anh - Phụ đề Tiếng Việt" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Đạo diễn</label>
+          <input type="text" name="director" id="form-director" placeholder="Tên đạo diễn..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Diễn viên chính</label>
+          <input type="text" name="cast_list" id="form-cast" placeholder="Cách nhau bằng dấu phẩy..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-blue-600">
+        </div>
       </div>
 
       <div>
@@ -228,6 +256,11 @@ $msg    = $msg ?? '';
     document.getElementById('form-duration').value = '120';
     document.getElementById('form-rating').value = '8.0';
     document.getElementById('form-poster').value = '';
+    document.getElementById('form-backdrop').value = '';
+    document.getElementById('form-trailer').value = '';
+    document.getElementById('form-language').value = 'Tiếng Việt';
+    document.getElementById('form-director').value = '';
+    document.getElementById('form-cast').value = '';
     document.getElementById('form-description').value = '';
     document.querySelectorAll('#genres-container input[type=checkbox]').forEach(cb => cb.checked = false);
     const gc = document.getElementById('genres-container');
@@ -245,9 +278,18 @@ $msg    = $msg ?? '';
     document.getElementById('form-age-rating').value = mv.age_rating || 'P';
     document.getElementById('form-status').value = mv.status || 'now_showing';
     document.getElementById('form-poster').value = mv.poster || '';
+    document.getElementById('form-backdrop').value = mv.backdrop || '';
+    document.getElementById('form-trailer').value = mv.trailer_url || '';
+    document.getElementById('form-language').value = mv.language || 'Tiếng Việt';
+    document.getElementById('form-director').value = mv.director || '';
+    document.getElementById('form-cast').value = mv.cast_list || '';
     document.getElementById('form-description').value = mv.description || '';
+    const selectedIds = String(mv.genre_ids || '').split(',').map(s => s.trim()).filter(Boolean);
+    document.querySelectorAll('#genres-container input[type=checkbox]').forEach(cb => {
+      cb.checked = selectedIds.includes(String(cb.value));
+    });
     const gc = document.getElementById('genres-container');
-    if (gc) gc.classList.add('hidden');
+    if (gc) gc.classList.remove('hidden');
     document.getElementById('movie-modal').classList.remove('hidden');
   }
 

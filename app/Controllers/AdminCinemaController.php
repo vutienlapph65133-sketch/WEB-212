@@ -100,6 +100,7 @@ class AdminCinemaController
                     $title       = trim($_POST['title'] ?? '');
                     $poster      = trim($_POST['poster'] ?? '');
                     $backdrop    = trim($_POST['backdrop'] ?? '');
+                    $trailerUrl  = trim($_POST['trailer_url'] ?? '');
                     $duration    = (int)($_POST['duration'] ?? 120);
                     $rating      = (float)($_POST['rating'] ?? 8.0);
                     $ageRating   = trim($_POST['age_rating'] ?? 'P');
@@ -112,11 +113,11 @@ class AdminCinemaController
 
                     if ($title !== '') {
                         $stmt = $pdo->prepare(
-                            "INSERT INTO movies (title, poster, backdrop, duration, rating, age_rating, director, cast_list, language, status, description)
-                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                            "INSERT INTO movies (title, poster, backdrop, trailer_url, duration, rating, age_rating, director, cast_list, language, status, description)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                         );
                         $stmt->execute([
-                            $title, $poster ?: null, $backdrop ?: null, $duration, $rating, $ageRating,
+                            $title, $poster ?: null, $backdrop ?: null, $trailerUrl ?: null, $duration, $rating, $ageRating,
                             $director ?: null, $castList ?: null, $language, $status, $description
                         ]);
                         $newMovieId = $pdo->lastInsertId();
@@ -138,13 +139,37 @@ class AdminCinemaController
                     $ageRating   = trim($_POST['age_rating'] ?? 'P');
                     $status      = trim($_POST['status'] ?? 'now_showing');
                     $poster      = trim($_POST['poster'] ?? '');
+                    $backdrop    = trim($_POST['backdrop'] ?? '');
+                    $trailerUrl  = trim($_POST['trailer_url'] ?? '');
+                    $director    = trim($_POST['director'] ?? '');
+                    $castList    = trim($_POST['cast_list'] ?? '');
+                    $language    = trim($_POST['language'] ?? 'Tiếng Việt');
                     $description = trim($_POST['description'] ?? '');
+                    $genres      = (array)($_POST['genres'] ?? []);
 
                     if ($id && $title !== '') {
                         $stmt = $pdo->prepare(
-                            "UPDATE movies SET title = ?, duration = ?, rating = ?, age_rating = ?, status = ?, poster = ?, description = ? WHERE id = ?"
+                            "UPDATE movies
+                             SET title = ?, duration = ?, rating = ?, age_rating = ?, status = ?,
+                                 poster = ?, backdrop = ?, trailer_url = ?, director = ?, cast_list = ?,
+                                 language = ?, description = ?
+                             WHERE id = ?"
                         );
-                        $stmt->execute([$title, $duration, $rating, $ageRating, $status, $poster ?: null, $description, $id]);
+                        $stmt->execute([
+                            $title, $duration, $rating, $ageRating, $status,
+                            $poster ?: null, $backdrop ?: null, $trailerUrl ?: null,
+                            $director ?: null, $castList ?: null, $language ?: 'Tiếng Việt',
+                            $description, $id
+                        ]);
+
+                        $pdo->prepare("DELETE FROM movie_genres WHERE movie_id = ?")->execute([$id]);
+                        if (!empty($genres)) {
+                            $gStmt = $pdo->prepare("INSERT IGNORE INTO movie_genres (movie_id, genre_id) VALUES (?, ?)");
+                            foreach ($genres as $gId) {
+                                if ((int)$gId > 0) $gStmt->execute([$id, (int)$gId]);
+                            }
+                        }
+
                         CatalogSync::exportFromDb($pdo);
                         $msg = 'Đã cập nhật thông tin phim và file đồng bộ!';
                     }
@@ -173,6 +198,7 @@ class AdminCinemaController
 
         $movies = $pdo->query(
             "SELECT m.*, GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') AS genre_names,
+                    GROUP_CONCAT(DISTINCT g.id SEPARATOR ',') AS genre_ids,
                     COUNT(DISTINCT s.id) AS showtimes_count
              FROM movies m
              LEFT JOIN movie_genres mg ON mg.movie_id = m.id
@@ -548,5 +574,66 @@ class AdminCinemaController
         $promotions = $pdo->query("SELECT * FROM promotions ORDER BY id DESC")->fetchAll();
 
         return view('admin/cinema/promotions', compact('promotions', 'msg'));
+    }
+
+    /**
+     * Quản lý Combo Bắp Nước
+     */
+    public function combos()
+    {
+        $pdo = Database::pdo();
+        $msg = '';
+
+        if (isPost()) {
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'add') {
+                    $name  = trim($_POST['name'] ?? '');
+                    $desc  = trim($_POST['description'] ?? '');
+                    $icon  = trim($_POST['icon'] ?? '🍿');
+                    $price = max(0, (int)($_POST['price'] ?? 0));
+
+                    if ($name !== '' && $price > 0) {
+                        $stmt = $pdo->prepare("INSERT INTO combos (name, description, icon, price, is_active) VALUES (?, ?, ?, ?, 1)");
+                        $stmt->execute([$name, $desc ?: null, $icon ?: '🍿', $price]);
+                        $msg = 'Đã thêm combo bắp nước mới thành công!';
+                    }
+                } elseif ($action === 'edit') {
+                    $id    = (int)($_POST['id'] ?? 0);
+                    $name  = trim($_POST['name'] ?? '');
+                    $desc  = trim($_POST['description'] ?? '');
+                    $icon  = trim($_POST['icon'] ?? '🍿');
+                    $price = max(0, (int)($_POST['price'] ?? 0));
+
+                    if ($id && $name !== '' && $price > 0) {
+                        $stmt = $pdo->prepare("UPDATE combos SET name = ?, description = ?, icon = ?, price = ? WHERE id = ?");
+                        $stmt->execute([$name, $desc ?: null, $icon ?: '🍿', $price, $id]);
+                        $msg = 'Đã cập nhật combo thành công!';
+                    }
+                } elseif ($action === 'toggle') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        $pdo->prepare("UPDATE combos SET is_active = 1 - is_active WHERE id = ?")->execute([$id]);
+                        $msg = 'Đã đổi trạng thái bán combo!';
+                    }
+                } elseif ($action === 'delete') {
+                    $id = (int)($_POST['id'] ?? 0);
+                    if ($id) {
+                        try {
+                            $pdo->prepare("DELETE FROM combos WHERE id = ?")->execute([$id]);
+                            $msg = 'Đã xóa combo!';
+                        } catch (\PDOException $e) {
+                            $msg = 'Không thể xóa combo: combo này đã có trong lịch sử đơn hàng (hãy Tắt thay vì xóa).';
+                        }
+                    }
+                }
+            }
+        }
+
+        $combos = $pdo->query("SELECT * FROM combos ORDER BY id DESC")->fetchAll();
+
+        return view('admin/cinema/combos', compact('combos', 'msg'));
     }
 }

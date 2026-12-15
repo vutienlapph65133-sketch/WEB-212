@@ -14,6 +14,7 @@ $menuItems = [
   'cinemas'    => ['Quản lý Cụm Rạp',     '/admin/cinema/cinemas',   'building-2'],
   'showtimes'  => ['Quản lý Suất chiếu',  '/admin/cinema/showtimes',  'calendar'],
   'orders'     => ['Quản lý Đơn hàng',    '/admin/cinema/orders',     'shopping-cart'],
+  'combos'     => ['Quản lý Combo',       '/admin/cinema/combos',     'popcorn'],
   'promotions' => ['Khuyến Mãi & Voucher','/admin/cinema/promotions', 'tag'],
   'users'      => ['Quản lý Tài khoản',   '/admin/cinema/users',      'users'],
 ];

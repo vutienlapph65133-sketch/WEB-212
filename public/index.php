@@ -94,6 +94,7 @@ switch ($path) {
     case '/admin/cinema/cinemas':   echo $admin->cinemas();    break;
     case '/admin/cinema/showtimes': echo $admin->showtimes();  break;
     case '/admin/cinema/orders':    echo $admin->orders();     break;
+    case '/admin/cinema/combos':    echo $admin->combos();     break;
     case '/admin/cinema/promotions':echo $admin->promotions(); break;
     case '/admin/cinema/users':     echo $admin->users();      break;
 
