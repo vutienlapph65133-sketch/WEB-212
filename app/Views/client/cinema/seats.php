@@ -5,10 +5,12 @@
 $pageTitle = 'Chọn Ghế Ngồi - ' . ($showtime['movie_title'] ?? 'MovieGo');
 include __DIR__ . '/layouts/header.php';
 
-$showtimeId = (int)($showtimeId ?? 1);
-$showtime   = $showtime ?? [];
-$soldSeats  = $soldSeats ?? [];
-$combos     = $combos ?? [];
+$showtimeId  = (int)($showtimeId ?? 1);
+$showtime    = $showtime ?? [];
+$soldSeats   = $soldSeats ?? [];
+$seatMap     = $seatMap ?? [];
+$brokenSeats = $brokenSeats ?? [];
+$combos      = $combos ?? [];
 
 // Hàng A-H, Cột 1-12
 $rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -20,6 +22,12 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
     <div class="mb-6 p-4 rounded-2xl bg-red-950/60 border border-red-500/50 text-red-300 text-xs flex items-center justify-between">
       <span><?= htmlspecialchars($_SESSION['checkout_error']) ?></span>
       <?php unset($_SESSION['checkout_error']); ?>
+    </div>
+  <?php endif; ?>
+  <?php if (!empty($brokenSeats)): ?>
+    <div class="mb-6 p-3.5 rounded-2xl bg-gray-900 border border-gray-700 text-gray-300 text-xs flex items-center gap-2.5">
+      <i data-lucide="wrench" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span>Lưu ý: Phòng chiếu hiện có <strong><?= count($brokenSeats) ?> ghế đang bảo trì / hỏng</strong> (ký hiệu <strong>✕</strong>) tạm thời không thể đặt.</span>
     </div>
   <?php endif; ?>
 
@@ -60,23 +68,35 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
               <div class="flex gap-1.5 sm:gap-2">
                 <?php for ($col = 1; $col <= 12; $col++): 
                   $seatId = $row . $col;
-                  $isSold = in_array($seatId, $soldSeats);
+                  $seatMeta = $seatMap[$seatId] ?? null;
+                  $seatType = $seatMeta['seat_type'] ?? ($isCouple ? 'couple' : ($isVIP ? 'vip' : 'standard'));
+                  $seatSurcharge = isset($seatMeta['surcharge'])
+                    ? (int)$seatMeta['surcharge']
+                    : ($seatType === 'couple' ? 85000 : ($seatType === 'vip' ? 20000 : 0));
+                  $seatPrice = $basePrice + $seatSurcharge;
+                  $isBroken = in_array($seatId, $brokenSeats, true) || (($seatMeta['status'] ?? 'active') === 'broken');
+                  $isSold = !$isBroken && in_array($seatId, $soldSeats, true);
+                  $isDisabled = $isBroken || $isSold;
+                  $seatTitle = $isBroken
+                    ? "Ghế {$seatId} đang hỏng / bảo trì"
+                    : ($isSold ? "Ghế {$seatId} đã bán" : "Ghế {$seatId} - " . number_format($seatPrice, 0, ',', '.') . "₫");
                 ?>
                   <button 
                     type="button" 
                     id="seat-<?= $seatId ?>" 
                     data-seat="<?= $seatId ?>" 
-                    data-price="<?= $price ?>" 
-                    data-type="<?= $isCouple ? 'couple' : ($isVIP ? 'vip' : 'standard') ?>"
-                    <?= $isSold ? 'disabled' : '' ?>
-                    onclick="toggleSeat('<?= $seatId ?>', <?= $price ?>)"
+                    data-price="<?= $seatPrice ?>" 
+                    data-type="<?= htmlspecialchars($seatType) ?>"
+                    <?= $isDisabled ? 'disabled' : '' ?>
+                    onclick="toggleSeat('<?= $seatId ?>', <?= $seatPrice ?>)"
                     class="seat-btn w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] font-bold flex items-center justify-center transition-all 
-                    <?= $isSold ? 'bg-red-950/40 text-red-500 border border-red-500/30 cursor-not-allowed opacity-50' : 
-                       ($isVIP ? 'bg-gray-800 text-gray-200 border border-amber-500/50 hover:bg-amber-500 hover:text-gray-950' : 
-                       ($isCouple ? 'bg-purple-950/60 text-purple-300 border border-purple-500/50 hover:bg-purple-500 hover:text-white' : 
-                       'bg-gray-800 text-gray-300 hover:bg-amber-500 hover:text-gray-950 border border-gray-700')) ?>"
-                    title="Ghế <?= $seatId ?> - <?= number_format($price, 0, ',', '.') ?>₫">
-                    <?= $col ?>
+                    <?= $isBroken ? 'bg-gray-900/90 text-gray-500 border border-dashed border-gray-600 cursor-not-allowed opacity-70' :
+                       ($isSold ? 'bg-red-950/40 text-red-500 border border-red-500/30 cursor-not-allowed opacity-50' : 
+                       ($seatType === 'vip' ? 'bg-gray-800 text-gray-200 border border-amber-500/50 hover:bg-amber-500 hover:text-gray-950' : 
+                       ($seatType === 'couple' ? 'bg-purple-950/60 text-purple-300 border border-purple-500/50 hover:bg-purple-500 hover:text-white' : 
+                       'bg-gray-800 text-gray-300 hover:bg-amber-500 hover:text-gray-950 border border-gray-700'))) ?>"
+                    title="<?= htmlspecialchars($seatTitle) ?>">
+                    <?= $isBroken ? '✕' : $col ?>
                   </button>
                 <?php endfor; ?>
               </div>
@@ -108,6 +128,10 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
         <div class="flex items-center gap-2">
           <span class="w-4 h-4 rounded bg-red-950/40 border border-red-500/30 opacity-60"></span>
           <span>Đã bán</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded bg-gray-900 border border-dashed border-gray-600 text-[9px] text-gray-400 font-bold flex items-center justify-center">✕</span>
+          <span>Bảo trì / Hỏng</span>
         </div>
       </div>
     </div>

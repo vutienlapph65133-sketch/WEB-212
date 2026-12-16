@@ -44,6 +44,7 @@ class CatalogSync
             return;
         }
 
+        self::ensureSeatStatusColumn($pdo);
         self::importFromFile($pdo, $path);
         self::setStoredHash($pdo, $fileHash);
     }
@@ -144,6 +145,30 @@ class CatalogSync
             }
         }
 
+        self::ensureSeatStatusColumn($pdo);
+
+        $brokenSeats = $pdo->query(
+            "SELECT c.name AS cinema_name, sc.name AS screen_name, se.row_label, se.seat_number
+             FROM seats se
+             JOIN screens sc ON sc.id = se.screen_id
+             JOIN cinemas c ON c.id = sc.cinema_id
+             WHERE se.status = 'broken'
+             ORDER BY c.id, sc.id, se.row_label, se.seat_number"
+        )->fetchAll();
+
+        $customSeatTypes = $pdo->query(
+            "SELECT c.name AS cinema_name, sc.name AS screen_name, se.row_label, se.seat_number, se.seat_type
+             FROM seats se
+             JOIN screens sc ON sc.id = se.screen_id
+             JOIN cinemas c ON c.id = sc.cinema_id
+             WHERE se.seat_type != (CASE
+                 WHEN se.row_label IN ('D','E','F') THEN 'vip'
+                 WHEN se.row_label = 'H' THEN 'couple'
+                 ELSE 'standard'
+             END)
+             ORDER BY c.id, sc.id, se.row_label, se.seat_number"
+        )->fetchAll();
+
         $payload = [
             'version'           => 1,
             'updated_at'        => date('c'),
@@ -161,6 +186,19 @@ class CatalogSync
             ], $screens),
             'movies'            => $movies,
             'showtimes'         => $showtimes,
+            'broken_seats'      => array_map(fn($b) => [
+                'cinema_name' => $b['cinema_name'],
+                'screen_name' => $b['screen_name'],
+                'row_label'   => $b['row_label'],
+                'seat_number' => (int)$b['seat_number'],
+            ], $brokenSeats),
+            'custom_seat_types' => array_map(fn($cs) => [
+                'cinema_name' => $cs['cinema_name'],
+                'screen_name' => $cs['screen_name'],
+                'row_label'   => $cs['row_label'],
+                'seat_number' => (int)$cs['seat_number'],
+                'seat_type'   => $cs['seat_type'],
+            ], $customSeatTypes),
             'deleted_movies'    => array_slice($mergedDeletedMovies, -50),
             'deleted_showtimes' => array_slice(array_values($showMap), -100),
         ];
@@ -392,6 +430,29 @@ class CatalogSync
                 }
             }
 
+            // 7. Đồng bộ trạng thái ghế hỏng & loại ghế tùy chỉnh (nếu có trong file)
+            if (array_key_exists('broken_seats', $data)) {
+                $pdo->exec("UPDATE seats SET status = 'active' WHERE status != 'active'");
+                $markBroken = $pdo->prepare("UPDATE seats SET status = 'broken' WHERE screen_id = ? AND row_label = ? AND seat_number = ?");
+                foreach ($data['broken_seats'] as $bs) {
+                    $scId = $screenIdByKey[($bs['cinema_name'] ?? '') . '|' . ($bs['screen_name'] ?? '')] ?? null;
+                    if ($scId && !empty($bs['row_label']) && !empty($bs['seat_number'])) {
+                        $markBroken->execute([$scId, $bs['row_label'], (int)$bs['seat_number']]);
+                    }
+                }
+            }
+
+            if (array_key_exists('custom_seat_types', $data)) {
+                $updType = $pdo->prepare("UPDATE seats SET seat_type = ? WHERE screen_id = ? AND row_label = ? AND seat_number = ?");
+                foreach ($data['custom_seat_types'] as $cs) {
+                    $scId = $screenIdByKey[($cs['cinema_name'] ?? '') . '|' . ($cs['screen_name'] ?? '')] ?? null;
+                    $type = $cs['seat_type'] ?? 'standard';
+                    if ($scId && !empty($cs['row_label']) && !empty($cs['seat_number']) && in_array($type, ['standard', 'vip', 'couple'], true)) {
+                        $updType->execute([$type, $scId, $cs['row_label'], (int)$cs['seat_number']]);
+                    }
+                }
+            }
+
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -404,6 +465,24 @@ class CatalogSync
     private static function showtimeKey(array $st): string
     {
         return ($st['movie_title'] ?? '') . '|' . ($st['cinema_name'] ?? '') . '|' . ($st['screen_name'] ?? '') . '|' . ($st['starts_at'] ?? '');
+    }
+
+    public static function ensureSeatStatusColumn(PDO $pdo): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        $has = (int)$pdo->query(
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'seats' AND COLUMN_NAME = 'status'"
+        )->fetchColumn();
+
+        if ($has === 0) {
+            $pdo->exec("ALTER TABLE seats ADD COLUMN status ENUM('active','broken') NOT NULL DEFAULT 'active' AFTER seat_type");
+        }
     }
 
     private static function ensureMetaTable(PDO $pdo): void

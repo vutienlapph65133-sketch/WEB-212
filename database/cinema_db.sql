@@ -95,6 +95,7 @@ CREATE TABLE seats (
   row_label   CHAR(1) NOT NULL,
   seat_number TINYINT UNSIGNED NOT NULL,
   seat_type   VARCHAR(20) NOT NULL DEFAULT 'standard',
+  status      ENUM('active','broken') NOT NULL DEFAULT 'active',
   UNIQUE KEY uq_seat (screen_id, row_label, seat_number),
   FOREIGN KEY (screen_id) REFERENCES screens(id) ON DELETE CASCADE,
   FOREIGN KEY (seat_type) REFERENCES seat_types(code)

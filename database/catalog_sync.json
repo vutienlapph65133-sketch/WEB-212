@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "updated_at": "2026-12-14T08:01:07+00:00",
+    "updated_at": "2026-12-16T03:48:40+00:00",
     "genres": [
         {
             "id": 1,
@@ -1772,6 +1772,8 @@
             "base_price": 120000
         }
     ],
+    "broken_seats": [],
+    "custom_seat_types": [],
     "deleted_movies": [],
     "deleted_showtimes": []
 }
