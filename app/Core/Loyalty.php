@@ -80,6 +80,51 @@ class Loyalty
         return $balance;
     }
 
+    /** Trừ tạm điểm khách dùng khi đơn mới tạo ở trạng thái Chờ xử lý (pending). Gọi TRONG transaction. */
+    public static function reserveRedeem(PDO $pdo, int $userId, int $orderId, string $orderCode, int $balance, int $used): int
+    {
+        if ($used <= 0) {
+            return $balance;
+        }
+        $balance = max(0, $balance - $used);
+        self::addTx($pdo, $userId, $orderId, 'redeem', -$used, $balance, "Tạm giữ điểm cho đơn {$orderCode}");
+        $pdo->prepare('UPDATE users SET points_balance = ? WHERE id = ?')
+            ->execute([$balance, $userId]);
+        return $balance;
+    }
+
+    /** Cộng điểm tích lũy & chi tiêu khi Admin xác nhận đơn từ Chờ xử lý -> Hoàn thành. Chỉ chạy 1 lần / đơn. */
+    public static function completeOrder(PDO $pdo, int $orderId): void
+    {
+        $st = $pdo->prepare('SELECT id, code, user_id, total, points_earned FROM orders WHERE id = ? FOR UPDATE');
+        $st->execute([$orderId]);
+        $o = $st->fetch();
+        if (!$o || !$o['user_id']) {
+            return;
+        }
+
+        $done = $pdo->prepare("SELECT COUNT(*) FROM point_transactions WHERE order_id = ? AND type = 'earn'");
+        $done->execute([$orderId]);
+        if ((int)$done->fetchColumn() > 0) {
+            return;
+        }
+
+        $uid     = (int)$o['user_id'];
+        $balance = self::lockBalance($pdo, $uid);
+        if ($balance === null) {
+            return;
+        }
+
+        $earned = (int)$o['points_earned'];
+        if ($earned > 0) {
+            $balance += $earned;
+            self::addTx($pdo, $uid, $orderId, 'earn', $earned, $balance, "Tích điểm đơn {$o['code']}");
+        }
+
+        $pdo->prepare('UPDATE users SET points_balance = ?, total_spent = total_spent + ? WHERE id = ?')
+            ->execute([$balance, (int)$o['total'], $uid]);
+    }
+
     /** Admin điều chỉnh số dư điểm của tài khoản (kèm lưu lịch sử point_transactions) */
     public static function adjustPoints(PDO $pdo, int $userId, int $newBalance, string $note = 'Quản trị viên điều chỉnh điểm'): void
     {
@@ -105,10 +150,10 @@ class Loyalty
         }
     }
 
-    /** Admin hủy đơn đã hoàn tất: trả lại điểm đã dùng, thu hồi điểm đã tích, trừ chi tiêu. Chỉ chạy 1 lần / đơn. */
-    public static function refundOrder(PDO $pdo, int $orderId): void
+    /** Hủy đơn: trả lại điểm đã dùng; nếu đơn đã hoàn thành thì thu hồi điểm tích & trừ chi tiêu. Chỉ chạy 1 lần / đơn. */
+    public static function refundOrder(PDO $pdo, int $orderId, ?bool $wasCompleted = null): void
     {
-        $st = $pdo->prepare('SELECT id, code, user_id, total, points_used, points_earned FROM orders WHERE id = ? FOR UPDATE');
+        $st = $pdo->prepare('SELECT id, code, user_id, total, points_used, points_earned, status FROM orders WHERE id = ? FOR UPDATE');
         $st->execute([$orderId]);
         $o = $st->fetch();
         if (!$o || !$o['user_id']) {
@@ -124,8 +169,16 @@ class Loyalty
         if ($balance === null) {
             return;
         }
-        $used = (int) $o['points_used'];
-        $earned = (int) $o['points_earned'];
+
+        if ($wasCompleted === null) {
+            $earnCheck = $pdo->prepare("SELECT COUNT(*) FROM point_transactions WHERE order_id = ? AND type = 'earn'");
+            $earnCheck->execute([$orderId]);
+            $wasCompleted = ($o['status'] === 'completed') || ((int)$earnCheck->fetchColumn() > 0);
+        }
+
+        $used   = (int) $o['points_used'];
+        $earned = $wasCompleted ? (int) $o['points_earned'] : 0;
+
         if ($used > 0) {
             $balance += $used;
             self::addTx($pdo, $uid, $orderId, 'refund', $used, $balance, "Hoàn điểm do hủy đơn {$o['code']}");
@@ -138,8 +191,10 @@ class Loyalty
         if ($used === 0 && $earned === 0) {
             self::addTx($pdo, $uid, $orderId, 'refund', 0, $balance, "Hủy đơn {$o['code']} (không có điểm)");
         }
+
+        $spentDelta = $wasCompleted ? (int) $o['total'] : 0;
         $pdo->prepare('UPDATE users SET points_balance = ?, total_spent = GREATEST(0, CAST(total_spent AS SIGNED) - ?) WHERE id = ?')
-            ->execute([$balance, (int) $o['total'], $uid]);
+            ->execute([$balance, $spentDelta, $uid]);
     }
 
     private static function addTx(PDO $pdo, int $userId, ?int $orderId, string $type, int $points, int $balanceAfter, string $note): void
