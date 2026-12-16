@@ -141,7 +141,7 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
       <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 shadow-2xl sticky top-24">
         <h2 class="text-base font-bold text-white mb-4 border-b border-gray-800 pb-3 flex items-center justify-between">
           <span>Thông tin đặt vé</span>
-          <span class="text-xs font-normal text-gray-400" id="seat-count">0 vé</span>
+          <span class="text-xs font-normal text-gray-400" id="seat-count">0/8 vé</span>
         </h2>
 
         <!-- Danh sách ghế chọn -->
@@ -151,8 +151,11 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
             Chưa có ghế nào được chọn.
           </div>
           <p class="text-[11px] text-gray-500 mt-2">
-            * Đặt từ 2 vé trở lên phải chọn các ghế <strong class="text-gray-300">cùng hàng và cạnh nhau</strong>.
+            * Tối đa <strong class="text-gray-300">8 ghế/lần</strong>; từ 2 vé trở lên phải chọn <strong class="text-gray-300">cùng hàng và cạnh nhau</strong>.
           </p>
+          <div id="seat-limit-error" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-[11px] font-medium leading-relaxed">
+            Bạn chỉ có thể đặt tối đa <strong>8 ghế</strong> cho mỗi lần thanh toán.
+          </div>
           <div id="seat-adjacency-error" class="hidden mt-2.5 p-2.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-[11px] font-medium leading-relaxed">
             Khi đặt từ 2 vé trở lên, các ghế phải nằm cùng một hàng và liền kề nhau (không cách ghế).
           </div>
@@ -248,14 +251,23 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
   }
 
+  const MAX_SEATS = 8;
+
   function toggleSeat(seatId, price) {
     const btn = document.getElementById('seat-' + seatId);
     const index = selectedSeats.findIndex(s => s.id === seatId);
+    const limitBox = document.getElementById('seat-limit-error');
 
     if (index > -1) {
       selectedSeats.splice(index, 1);
       btn.classList.remove('bg-amber-500', 'text-gray-950', 'ring-2', 'ring-amber-300');
+      limitBox?.classList.add('hidden');
     } else {
+      if (selectedSeats.length >= MAX_SEATS) {
+        limitBox?.classList.remove('hidden');
+        return;
+      }
+      limitBox?.classList.add('hidden');
       selectedSeats.push({ id: seatId, price: price });
       btn.classList.add('bg-amber-500', 'text-gray-950', 'ring-2', 'ring-amber-300');
     }
@@ -308,7 +320,7 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
     // Ticket sum
     const ticketTotal = selectedSeats.reduce((sum, s) => sum + s.price, 0);
     document.getElementById('ticket-total-display').innerText = formatMoney(ticketTotal);
-    document.getElementById('seat-count').innerText = selectedSeats.length + ' vé';
+    document.getElementById('seat-count').innerText = selectedSeats.length + '/' + MAX_SEATS + ' vé';
 
     // Combo sum
     let comboTotal = 0;
@@ -336,13 +348,15 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
       adjErrorBox?.classList.add('hidden');
       submitBtn.disabled = true;
     } else {
+      const withinLimit = selectedSeats.length <= MAX_SEATS;
       const isAdjacent = areSeatsAdjacent(selectedSeats);
+      const valid = withinLimit && isAdjacent;
       badgeContainer.className = 'flex flex-wrap gap-1.5 min-h-[32px] items-center';
       badgeContainer.innerHTML = selectedSeats.map(s =>
-        `<span class="px-2 py-0.5 rounded-md ${isAdjacent ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-red-500/20 border-red-500/40 text-red-300'} border text-xs font-bold">${s.id}</span>`
+        `<span class="px-2 py-0.5 rounded-md ${valid ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-red-500/20 border-red-500/40 text-red-300'} border text-xs font-bold">${s.id}</span>`
       ).join('');
       adjErrorBox?.classList.toggle('hidden', isAdjacent);
-      submitBtn.disabled = !isAdjacent;
+      submitBtn.disabled = !valid;
     }
   }
 
@@ -356,6 +370,10 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
 
   function proceedToCheckout() {
     if (selectedSeats.length === 0) return;
+    if (selectedSeats.length > MAX_SEATS) {
+      document.getElementById('seat-limit-error')?.classList.remove('hidden');
+      return;
+    }
     if (!areSeatsAdjacent(selectedSeats)) {
       document.getElementById('seat-adjacency-error')?.classList.remove('hidden');
       return;
