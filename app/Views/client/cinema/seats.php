@@ -150,6 +150,12 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
           <div id="selected-seats-badge" class="flex flex-wrap gap-1.5 min-h-[32px] items-center text-xs text-gray-500 italic">
             Chưa có ghế nào được chọn.
           </div>
+          <p class="text-[11px] text-gray-500 mt-2">
+            * Đặt từ 2 vé trở lên phải chọn các ghế <strong class="text-gray-300">cùng hàng và cạnh nhau</strong>.
+          </p>
+          <div id="seat-adjacency-error" class="hidden mt-2.5 p-2.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-[11px] font-medium leading-relaxed">
+            Khi đặt từ 2 vé trở lên, các ghế phải nằm cùng một hàng và liền kề nhau (không cách ghế).
+          </div>
         </div>
 
         <!-- Nút mở Modal Chọn Bắp Nước -->
@@ -266,7 +272,39 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
     renderSummary();
   }
 
+  function parseSeatId(seatId) {
+    const m = String(seatId).match(/^([A-Z]+)(\d+)$/);
+    return m ? { row: m[1], num: parseInt(m[2], 10) } : null;
+  }
+
+  function areSeatsAdjacent(seats) {
+    if (seats.length <= 1) return true;
+    const parsed = seats.map(s => parseSeatId(s.id));
+    if (parsed.some(p => !p)) return false;
+
+    const firstRow = parsed[0].row;
+    if (parsed.some(p => p.row !== firstRow)) return false;
+
+    const nums = parsed.map(p => p.num).sort((a, b) => a - b);
+    for (let i = 1; i < nums.length; i++) {
+      if (nums[i] !== nums[i - 1] + 1) return false;
+    }
+    return true;
+  }
+
+  function sortSelectedSeats(seats) {
+    return [...seats].sort((a, b) => {
+      const pa = parseSeatId(a.id);
+      const pb = parseSeatId(b.id);
+      if (!pa || !pb) return a.id.localeCompare(b.id);
+      if (pa.row !== pb.row) return pa.row.localeCompare(pb.row);
+      return pa.num - pb.num;
+    });
+  }
+
   function renderSummary() {
+    selectedSeats = sortSelectedSeats(selectedSeats);
+
     // Ticket sum
     const ticketTotal = selectedSeats.reduce((sum, s) => sum + s.price, 0);
     document.getElementById('ticket-total-display').innerText = formatMoney(ticketTotal);
@@ -287,18 +325,24 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
     const grandTotal = ticketTotal + comboTotal;
     document.getElementById('grand-total-display').innerText = formatMoney(grandTotal);
 
-    // Badges
+    // Badges & Adjacency validation (>= 2 seats must be adjacent in same row)
     const badgeContainer = document.getElementById('selected-seats-badge');
+    const adjErrorBox    = document.getElementById('seat-adjacency-error');
+    const submitBtn      = document.getElementById('btn-submit');
+
     if (selectedSeats.length === 0) {
       badgeContainer.innerHTML = 'Chưa có ghế nào được chọn.';
       badgeContainer.className = 'flex flex-wrap gap-1.5 min-h-[32px] items-center text-xs text-gray-500 italic';
-      document.getElementById('btn-submit').disabled = true;
+      adjErrorBox?.classList.add('hidden');
+      submitBtn.disabled = true;
     } else {
+      const isAdjacent = areSeatsAdjacent(selectedSeats);
       badgeContainer.className = 'flex flex-wrap gap-1.5 min-h-[32px] items-center';
-      badgeContainer.innerHTML = selectedSeats.map(s => 
-        `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-400 text-xs font-bold">${s.id}</span>`
+      badgeContainer.innerHTML = selectedSeats.map(s =>
+        `<span class="px-2 py-0.5 rounded-md ${isAdjacent ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-red-500/20 border-red-500/40 text-red-300'} border text-xs font-bold">${s.id}</span>`
       ).join('');
-      document.getElementById('btn-submit').disabled = false;
+      adjErrorBox?.classList.toggle('hidden', isAdjacent);
+      submitBtn.disabled = !isAdjacent;
     }
   }
 
@@ -312,7 +356,12 @@ $basePrice = (int)($showtime['base_price'] ?? 75000);
 
   function proceedToCheckout() {
     if (selectedSeats.length === 0) return;
-    const seatParam = encodeURIComponent(selectedSeats.map(s => s.id).join(','));
+    if (!areSeatsAdjacent(selectedSeats)) {
+      document.getElementById('seat-adjacency-error')?.classList.remove('hidden');
+      return;
+    }
+    const ordered = sortSelectedSeats(selectedSeats);
+    const seatParam = encodeURIComponent(ordered.map(s => s.id).join(','));
     const comboParam = encodeURIComponent(JSON.stringify(selectedCombos));
     window.location.href = `<?= url('/cinema/checkout') ?>?showtime_id=<?= $showtimeId ?>&seats=${seatParam}&combos=${comboParam}`;
   }

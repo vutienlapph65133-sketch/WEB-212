@@ -254,6 +254,31 @@ class CinemaController
     }
 
     /**
+     * Kiểm tra quy tắc: từ 2 vé trở lên bắt buộc phải cùng hàng và liền kề nhau.
+     */
+    private function areSeatsAdjacent(array $seats): bool
+    {
+        if (count($seats) <= 1) {
+            return true;
+        }
+        $firstRow = (string)($seats[0]['row_label'] ?? '');
+        $nums = [];
+        foreach ($seats as $s) {
+            if ((string)($s['row_label'] ?? '') !== $firstRow) {
+                return false;
+            }
+            $nums[] = (int)($s['seat_number'] ?? 0);
+        }
+        sort($nums);
+        for ($i = 1, $n = count($nums); $i < $n; $i++) {
+            if ($nums[$i] !== $nums[$i - 1] + 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Thanh toán & Xử lý đặt vé thật lưu vào CSDL (Voucher + Điểm thưởng Loyalty)
      */
     public function checkout()
@@ -332,6 +357,11 @@ class CinemaController
             if (!empty($brokenPicked)) {
                 $brokenList = implode(', ', array_map(fn($s) => $s['row_label'] . $s['seat_number'], $brokenPicked));
                 $_SESSION['checkout_error'] = "Ghế ({$brokenList}) hiện đang bảo trì / hỏng. Vui lòng chọn ghế khác.";
+                redirect("/cinema/seats?showtime_id={$showtimeId}");
+            }
+
+            if (!$this->areSeatsAdjacent($selectedSeats)) {
+                $_SESSION['checkout_error'] = 'Khi đặt từ 2 vé trở lên, các ghế bắt buộc phải nằm cùng một hàng và cạnh nhau.';
                 redirect("/cinema/seats?showtime_id={$showtimeId}");
             }
 
@@ -526,6 +556,10 @@ class CinemaController
         if (!empty($brokenFound)) {
             $brokenList = implode(', ', array_map(fn($fs) => $fs['row_label'] . $fs['seat_number'], $brokenFound));
             $_SESSION['checkout_error'] = "Ghế ({$brokenList}) hiện đang bảo trì / hỏng. Vui lòng chọn ghế khác.";
+            redirect("/cinema/seats?showtime_id={$showtimeId}");
+        }
+        if (count($foundSeats) !== count($seatList) || !$this->areSeatsAdjacent($foundSeats)) {
+            $_SESSION['checkout_error'] = 'Khi đặt từ 2 vé trở lên, các ghế bắt buộc phải nằm cùng một hàng và cạnh nhau.';
             redirect("/cinema/seats?showtime_id={$showtimeId}");
         }
         foreach ($foundSeats as $fs) {
