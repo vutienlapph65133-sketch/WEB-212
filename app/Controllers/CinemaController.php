@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Core\CatalogSync;
 use App\Core\Database;
 use App\Core\Loyalty;
 use PDO;
@@ -167,6 +168,7 @@ class CinemaController
         }
 
         $pdo = Database::pdo();
+        CatalogSync::ensureSeatStatusColumn($pdo);
         $showtimeId = (int)($_GET['showtime_id'] ?? 1);
 
         $stmt = $pdo->prepare(
@@ -196,9 +198,27 @@ class CinemaController
         $soldStmt->execute([$showtimeId]);
         $soldSeats = $soldStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
 
+        $screenSeatsStmt = $pdo->prepare(
+            "SELECT se.row_label, se.seat_number, se.seat_type, se.status, st.surcharge
+             FROM seats se
+             JOIN seat_types st ON st.code = se.seat_type
+             WHERE se.screen_id = ?
+             ORDER BY se.row_label ASC, se.seat_number ASC"
+        );
+        $screenSeatsStmt->execute([$showtime['screen_id']]);
+        $seatMap = [];
+        $brokenSeats = [];
+        foreach ($screenSeatsStmt->fetchAll() as $sr) {
+            $sCode = $sr['row_label'] . $sr['seat_number'];
+            $seatMap[$sCode] = $sr;
+            if (($sr['status'] ?? 'active') === 'broken') {
+                $brokenSeats[] = $sCode;
+            }
+        }
+
         $combos = $pdo->query("SELECT id, name, description AS `desc`, icon, price FROM combos WHERE is_active = 1 ORDER BY id ASC")->fetchAll();
 
-        return view('client/cinema/seats', compact('showtime', 'showtimeId', 'soldSeats', 'combos'));
+        return view('client/cinema/seats', compact('showtime', 'showtimeId', 'soldSeats', 'seatMap', 'brokenSeats', 'combos'));
     }
 
     /**
@@ -295,7 +315,7 @@ class CinemaController
 
             $placeholders = implode(',', array_fill(0, count($seatCodes), '?'));
             $seatQuery = $pdo->prepare(
-                "SELECT se.id, se.row_label, se.seat_number, se.seat_type,
+                "SELECT se.id, se.row_label, se.seat_number, se.seat_type, se.status,
                         st.name AS type_name, st.surcharge
                  FROM seats se
                  JOIN seat_types st ON st.code = se.seat_type
@@ -306,6 +326,13 @@ class CinemaController
 
             if (empty($selectedSeats)) {
                 redirect('/cinema/seats?showtime_id=' . $showtimeId);
+            }
+
+            $brokenPicked = array_filter($selectedSeats, fn($s) => ($s['status'] ?? 'active') === 'broken');
+            if (!empty($brokenPicked)) {
+                $brokenList = implode(', ', array_map(fn($s) => $s['row_label'] . $s['seat_number'], $brokenPicked));
+                $_SESSION['checkout_error'] = "Ghế ({$brokenList}) hiện đang bảo trì / hỏng. Vui lòng chọn ghế khác.";
+                redirect("/cinema/seats?showtime_id={$showtimeId}");
             }
 
             // Kiểm tra trùng ghế
@@ -495,6 +522,12 @@ class CinemaController
         $sQuery = $pdo->prepare("SELECT se.*, st.surcharge FROM seats se JOIN seat_types st ON st.code = se.seat_type WHERE se.screen_id = ? AND CONCAT(se.row_label, se.seat_number) IN ($placeholders)");
         $sQuery->execute(array_merge([$showtime['screen_id']], $seatList));
         $foundSeats = $sQuery->fetchAll();
+        $brokenFound = array_filter($foundSeats, fn($fs) => ($fs['status'] ?? 'active') === 'broken');
+        if (!empty($brokenFound)) {
+            $brokenList = implode(', ', array_map(fn($fs) => $fs['row_label'] . $fs['seat_number'], $brokenFound));
+            $_SESSION['checkout_error'] = "Ghế ({$brokenList}) hiện đang bảo trì / hỏng. Vui lòng chọn ghế khác.";
+            redirect("/cinema/seats?showtime_id={$showtimeId}");
+        }
         foreach ($foundSeats as $fs) {
             $ticketTotal += (int)$showtime['base_price'] + (int)$fs['surcharge'];
         }

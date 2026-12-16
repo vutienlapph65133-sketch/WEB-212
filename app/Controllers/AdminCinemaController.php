@@ -652,4 +652,104 @@ class AdminCinemaController
 
         return view('admin/cinema/combos', compact('combos', 'msg'));
     }
+
+    /**
+     * Quản lý Ghế theo từng Phòng chiếu: Tắt/bật ghế hỏng (bảo trì) & đổi loại ghế
+     */
+    public function seats()
+    {
+        $pdo = Database::pdo();
+        CatalogSync::ensureSeatStatusColumn($pdo);
+        $msg = '';
+
+        $screensList = $pdo->query(
+            "SELECT sc.id, sc.name AS screen_name, c.id AS cinema_id, c.name AS cinema_name, c.city
+             FROM screens sc
+             JOIN cinemas c ON c.id = sc.cinema_id
+             ORDER BY c.id ASC, sc.id ASC"
+        )->fetchAll();
+
+        $screenId = (int)($_GET['screen_id'] ?? $_POST['screen_id'] ?? ($screensList[0]['id'] ?? 0));
+        $validScreenIds = array_map(fn($s) => (int)$s['id'], $screensList);
+        if (!in_array($screenId, $validScreenIds, true)) {
+            $screenId = $validScreenIds[0] ?? 0;
+        }
+
+        if (isPost() && $screenId > 0) {
+            if (!csrf_check()) {
+                $msg = 'Phiên làm việc đã hết hạn hoặc không hợp lệ, vui lòng thử lại.';
+            } else {
+                $action = $_POST['action'] ?? '';
+                if ($action === 'toggle_seat') {
+                    $seatId = (int)($_POST['seat_id'] ?? 0);
+                    if ($seatId > 0) {
+                        $st = $pdo->prepare("SELECT row_label, seat_number, status FROM seats WHERE id = ? AND screen_id = ? LIMIT 1");
+                        $st->execute([$seatId, $screenId]);
+                        $seat = $st->fetch();
+                        if ($seat) {
+                            $newStatus = $seat['status'] === 'broken' ? 'active' : 'broken';
+                            $pdo->prepare("UPDATE seats SET status = ? WHERE id = ? AND screen_id = ?")->execute([$newStatus, $seatId, $screenId]);
+                            CatalogSync::exportFromDb($pdo);
+                            $code = $seat['row_label'] . $seat['seat_number'];
+                            $msg  = $newStatus === 'broken'
+                                ? "Đã tắt ghế {$code} (chuyển sang Bảo trì / Hỏng). Khách hàng sẽ không thể đặt ghế này."
+                                : "Đã mở lại ghế {$code} về trạng thái Hoạt động.";
+                        }
+                    }
+                } elseif ($action === 'set_seat_type') {
+                    $seatId   = (int)($_POST['seat_id'] ?? 0);
+                    $seatType = trim($_POST['seat_type'] ?? 'standard');
+                    if ($seatId > 0 && in_array($seatType, ['standard', 'vip', 'couple'], true)) {
+                        $st = $pdo->prepare("SELECT row_label, seat_number FROM seats WHERE id = ? AND screen_id = ? LIMIT 1");
+                        $st->execute([$seatId, $screenId]);
+                        $seat = $st->fetch();
+                        if ($seat) {
+                            $pdo->prepare("UPDATE seats SET seat_type = ? WHERE id = ? AND screen_id = ?")->execute([$seatType, $seatId, $screenId]);
+                            CatalogSync::exportFromDb($pdo);
+                            $code = $seat['row_label'] . $seat['seat_number'];
+                            $msg  = "Đã đổi loại ghế {$code} sang '{$seatType}'.";
+                        }
+                    }
+                } elseif ($action === 'toggle_row') {
+                    $rowLabel  = strtoupper(trim($_POST['row_label'] ?? ''));
+                    $rowStatus = trim($_POST['row_status'] ?? 'broken');
+                    if (preg_match('/^[A-H]$/', $rowLabel) && in_array($rowStatus, ['active', 'broken'], true)) {
+                        $pdo->prepare("UPDATE seats SET status = ? WHERE screen_id = ? AND row_label = ?")
+                            ->execute([$rowStatus, $screenId, $rowLabel]);
+                        CatalogSync::exportFromDb($pdo);
+                        $msg = $rowStatus === 'broken'
+                            ? "Đã tắt toàn bộ hàng ghế {$rowLabel} để bảo trì."
+                            : "Đã mở lại toàn bộ hàng ghế {$rowLabel}.";
+                    }
+                } elseif ($action === 'restore_all') {
+                    $pdo->prepare("UPDATE seats SET status = 'active' WHERE screen_id = ?")->execute([$screenId]);
+                    CatalogSync::exportFromDb($pdo);
+                    $msg = 'Đã mở lại toàn bộ ghế của phòng chiếu này về trạng thái Hoạt động!';
+                }
+            }
+        }
+
+        $selectedScreen = null;
+        foreach ($screensList as $sc) {
+            if ((int)$sc['id'] === $screenId) {
+                $selectedScreen = $sc;
+                break;
+            }
+        }
+
+        $seats = [];
+        if ($screenId > 0) {
+            $stSeats = $pdo->prepare(
+                "SELECT se.*, st.name AS type_name, st.surcharge
+                 FROM seats se
+                 JOIN seat_types st ON st.code = se.seat_type
+                 WHERE se.screen_id = ?
+                 ORDER BY se.row_label ASC, se.seat_number ASC"
+            );
+            $stSeats->execute([$screenId]);
+            $seats = $stSeats->fetchAll();
+        }
+
+        return view('admin/cinema/seats', compact('screensList', 'screenId', 'selectedScreen', 'seats', 'msg'));
+    }
 }

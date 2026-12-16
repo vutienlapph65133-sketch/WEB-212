@@ -12,6 +12,7 @@ $menuItems = [
   'dashboard'  => ['Dashboard Thống kê', '/admin/cinema',           'layout-dashboard'],
   'movies'     => ['Quản lý Phim',        '/admin/cinema/movies',    'film'],
   'cinemas'    => ['Quản lý Cụm Rạp',     '/admin/cinema/cinemas',   'building-2'],
+  'seats'      => ['Quản lý Ghế phòng',   '/admin/cinema/seats',     'armchair'],
   'showtimes'  => ['Quản lý Suất chiếu',  '/admin/cinema/showtimes',  'calendar'],
   'orders'     => ['Quản lý Đơn hàng',    '/admin/cinema/orders',     'shopping-cart'],
   'combos'     => ['Quản lý Combo',       '/admin/cinema/combos',     'popcorn'],
