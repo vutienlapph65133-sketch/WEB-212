@@ -410,7 +410,7 @@ class CinemaController
                     "INSERT INTO orders (code, user_id, showtime_id, customer_name, customer_phone, customer_email,
                                          promotion_id, tickets_total, combos_total, discount,
                                          points_used, points_discount, points_earned, total, payment_method, status)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')"
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
                 );
                 $orderStmt->execute([
                     $orderCode,
@@ -443,8 +443,8 @@ class CinemaController
                     }
                 }
 
-                if ($userId) {
-                    Loyalty::settleOrder($pdo, $userId, $orderId, $orderCode, $balance, $pointsUsed, $pointsEarned, $grandTotal);
+                if ($userId && $pointsUsed > 0) {
+                    Loyalty::reserveRedeem($pdo, $userId, $orderId, $orderCode, $balance, $pointsUsed);
                 }
 
                 $pdo->commit();
@@ -669,9 +669,7 @@ class CinemaController
                         $oldStatus = $targetOrd['status'];
                         $pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?")->execute([$targetOrd['id']]);
                         $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$targetOrd['id']]);
-                        if ($oldStatus === 'completed') {
-                            Loyalty::refundOrder($pdo, (int)$targetOrd['id']);
-                        }
+                        Loyalty::refundOrder($pdo, (int)$targetOrd['id'], $oldStatus === 'completed');
                         $pdo->commit();
                         $cancelNotice = 'Đã hủy vé thành công! Ghế đã được mở lại và điểm thưởng (nếu có) đã được hoàn trả.';
                         $user = currentUser(true);

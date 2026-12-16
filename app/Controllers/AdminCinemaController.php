@@ -378,25 +378,36 @@ class AdminCinemaController
                 $action = $_POST['action'] ?? '';
                 if ($action === 'update_status') {
                     $id = (int)($_POST['id'] ?? 0);
-                    $status = trim($_POST['status'] ?? 'completed');
-                    if ($id && in_array($status, ['pending', 'completed', 'cancelled'])) {
+                    $status = trim($_POST['status'] ?? '');
+                    if ($id && in_array($status, ['completed', 'cancelled'], true)) {
                         $pdo->beginTransaction();
                         try {
                             $old = $pdo->prepare("SELECT status FROM orders WHERE id = ? FOR UPDATE");
                             $old->execute([$id]);
                             $oldStatus = $old->fetchColumn();
 
-                            $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
-                            $stmt->execute([$status, $id]);
+                            if (!$oldStatus) {
+                                $pdo->rollBack();
+                                $msg = 'Không tìm thấy đơn hàng.';
+                            } elseif ($oldStatus === $status) {
+                                $pdo->rollBack();
+                            } elseif ($oldStatus === 'cancelled') {
+                                $pdo->rollBack();
+                                $msg = 'Đơn hàng đã hủy (ghế đã được mở lại) nên không thể đổi trạng thái.';
+                            } else {
+                                $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
+                                $stmt->execute([$status, $id]);
 
-                            if ($status === 'cancelled' && $oldStatus !== 'cancelled') {
-                                $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$id]);
-                                if ($oldStatus === 'completed') {
-                                    Loyalty::refundOrder($pdo, $id);
+                                if ($oldStatus === 'pending' && $status === 'completed') {
+                                    Loyalty::completeOrder($pdo, $id);
+                                    $msg = 'Đã duyệt đơn hàng sang Hoàn thành và cộng điểm thưởng cho khách!';
+                                } elseif ($status === 'cancelled') {
+                                    $pdo->prepare("DELETE FROM order_seats WHERE order_id = ?")->execute([$id]);
+                                    Loyalty::refundOrder($pdo, $id, $oldStatus === 'completed');
+                                    $msg = 'Đã hủy đơn hàng, mở lại ghế và hoàn trả điểm thưởng (nếu có)!';
                                 }
+                                $pdo->commit();
                             }
-                            $pdo->commit();
-                            $msg = "Đã cập nhật trạng thái đơn sang '{$status}'!";
                         } catch (\Exception $e) {
                             if ($pdo->inTransaction()) {
                                 $pdo->rollBack();
@@ -409,7 +420,12 @@ class AdminCinemaController
                     if ($id) {
                         $pdo->beginTransaction();
                         try {
-                            Loyalty::refundOrder($pdo, $id);
+                            $stDel = $pdo->prepare("SELECT status FROM orders WHERE id = ? FOR UPDATE");
+                            $stDel->execute([$id]);
+                            $oldStatus = $stDel->fetchColumn();
+                            if ($oldStatus && $oldStatus !== 'cancelled') {
+                                Loyalty::refundOrder($pdo, $id, $oldStatus === 'completed');
+                            }
                             $stmt = $pdo->prepare("DELETE FROM orders WHERE id = ?");
                             $stmt->execute([$id]);
                             $pdo->commit();

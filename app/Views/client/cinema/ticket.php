@@ -81,6 +81,8 @@ $cancelError   = $cancelError ?? '';
                   <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 font-semibold">Đã hủy</span>
                 <?php elseif (($sr['status'] ?? '') === 'completed'): ?>
                   <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">Hợp lệ</span>
+                <?php else: ?>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">Chờ xử lý</span>
                 <?php endif; ?>
               </div>
             </a>
@@ -103,7 +105,7 @@ $cancelError   = $cancelError ?? '';
         </div>
       <?php endif; ?>
       <span class="inline-block px-3 py-1 rounded-full border text-xs font-bold mb-2 <?= $order['status'] === 'cancelled' ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-amber-500/10 border-amber-500/20 text-amber-400' ?>">
-        <?= $order['status'] === 'completed' ? 'Vé hợp lệ • Sẵn sàng check-in' : ($order['status'] === 'cancelled' ? 'Vé đã bị hủy' : 'Đang xử lý thanh toán') ?>
+        <?= $order['status'] === 'completed' ? 'Vé hợp lệ • Sẵn sàng check-in' : ($order['status'] === 'cancelled' ? 'Vé đã bị hủy' : 'Đang chờ xác nhận • Ghế đã được giữ') ?>
       </span>
       <h1 class="text-2xl sm:text-3xl font-black text-white">Vé Xem Phim Điện Tử</h1>
       <p class="text-xs text-gray-400 mt-1">Xuất trình mã QR dưới đây tại quầy vé hoặc cửa soát vé tự động.</p>
@@ -184,7 +186,11 @@ $cancelError   = $cancelError ?? '';
               <p class="text-amber-400">Đã dùng <?= (int)$order['points_used'] ?> điểm (-<?= number_format((int)$order['points_discount'], 0, ',', '.') ?>₫)</p>
             <?php endif; ?>
             <?php if ((int)($order['points_earned'] ?? 0) > 0): ?>
-              <p class="text-emerald-400 font-semibold">⭐ Điểm tích lũy từ đơn này: +<?= (int)$order['points_earned'] ?> điểm</p>
+              <p class="text-emerald-400 font-semibold">
+                <?= $order['status'] === 'completed'
+                  ? '⭐ Điểm tích lũy từ đơn này: +' . (int)$order['points_earned'] . ' điểm'
+                  : '⭐ Điểm tích dự kiến sau khi duyệt: +' . (int)$order['points_earned'] . ' điểm' ?>
+              </p>
             <?php endif; ?>
           </div>
           <p class="text-amber-400 font-bold pt-1">Tổng tiền: <?= number_format($order['total'], 0, ',', '.') ?>₫ (Thanh toán qua <?= strtoupper(htmlspecialchars($order['payment_method'])) ?>)</p>
