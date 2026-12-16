@@ -12,6 +12,8 @@ use PDO;
  */
 class CinemaController
 {
+    private const MAX_SEATS_PER_ORDER = 8;
+
     /**
      * Trang chủ MovieGo: Lấy danh sách phim thật từ CSDL, thể loại, phim nổi bật
      */
@@ -324,8 +326,12 @@ class CinemaController
                 redirect('/cinema');
             }
 
-            $seatCodes = array_values(array_filter(array_map('trim', explode(',', $seatsParam))));
+            $seatCodes = array_values(array_unique(array_filter(array_map('trim', explode(',', $seatsParam)))));
             if (empty($seatCodes)) {
+                redirect('/cinema/seats?showtime_id=' . $showtimeId);
+            }
+            if (count($seatCodes) > self::MAX_SEATS_PER_ORDER) {
+                $_SESSION['checkout_error'] = 'Mỗi lần đặt chỉ được chọn tối đa ' . self::MAX_SEATS_PER_ORDER . ' ghế.';
                 redirect('/cinema/seats?showtime_id=' . $showtimeId);
             }
 
@@ -542,8 +548,12 @@ class CinemaController
             redirect('/cinema');
         }
 
-        $seatList = array_values(array_filter(array_map('trim', explode(',', $seatsParam)), fn($s) => preg_match('/^[A-Z][0-9]{1,2}$/', $s)));
+        $seatList = array_values(array_unique(array_filter(array_map('trim', explode(',', $seatsParam)), fn($s) => preg_match('/^[A-Z][0-9]{1,2}$/', $s))));
         if (empty($seatList)) {
+            redirect('/cinema/seats?showtime_id=' . $showtimeId);
+        }
+        if (count($seatList) > self::MAX_SEATS_PER_ORDER) {
+            $_SESSION['checkout_error'] = 'Mỗi lần đặt chỉ được chọn tối đa ' . self::MAX_SEATS_PER_ORDER . ' ghế.';
             redirect('/cinema/seats?showtime_id=' . $showtimeId);
         }
 
